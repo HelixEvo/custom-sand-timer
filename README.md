@@ -47,3 +47,11 @@ Before release, check both widget styles with a short countdown, pause and resum
 ## Data on the device
 
 The system photo picker provides only the pictures you select. The app saves a resized copy without the source metadata in its own Application Support folder. Replacing or deleting a saved photo background removes its local copy and leaves the original in Photos. The saved timer library stays in the app’s own preferences. The App Group contains only the selected timer, countdown state, widget action and alert preference. Only a small preview of the currently selected photo is copied to that group. Selecting another background removes the previous preview. A photo chosen for a timer can be visible on the Home Screen. The app has no accounts, analytics or upload service.
+
+## App Store screenshots
+
+Under **Actions → Custom Sand Timer screenshots**, choose **Run workflow** and select the release branch. This is a manual workflow. Pushes, merges and app releases do not start it. Download the three device archives from the run's **Artifacts** section within 30 days. Unzip each archive before uploading the numbered images to App Store Connect.
+
+For a local capture on a Mac with Xcode, Python 3 and an iOS Simulator runtime, run `python3 Scripts/store_screenshots.py`. To capture just the iPad, use `python3 Scripts/store_screenshots.py --device iPad`. The output goes to `build/AppStoreScreenshots/`.
+
+The capture runs the app's SwiftUI views on new simulators using example timers, English (UK) and a hidden status bar. It checks resolution and opacity, then removes only the simulators it created. It uses a temporary build and leaves the app, signing settings and personal timer data alone.
