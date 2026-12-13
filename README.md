@@ -17,12 +17,33 @@ A visual countdown for iPad and iPhone. Save an activity with its own duration a
 
 The ring and the glass both show elapsed time. At the halfway point, half the sand by volume has transferred. The app saves the finish time when a timer starts and the exact remaining duration when it pauses. Closing the app or locking the screen does not pause a running timer. Reduce Motion keeps the sand levels and clock moving without the individual animated grains.
 
+## Home Screen widgets
+
+Open the app once and select your timer. Touch and hold the Home Screen, choose **Edit → Add Widget**, search for **Custom Sand Timer**, then swipe through the layouts and sizes. You can add both styles at once.
+
+- **Custom Sand Timer** shows the picture, hourglass, progress ring, activity name and remaining time. The button starts, pauses, resumes or restarts the selected timer. Tap the rest of the widget to edit or reset in the app.
+- **Simple Hourglass** shows just the picture, glass and ring. Tap it to open the app. Its display stays minimal even when you choose to show numbers in the app.
+
+Both follow the same selected countdown. Small, medium and large sizes work on iPhone and iPad, with extra large available on iPad. Full-colour mode shows the picture. iOS may simplify colours and backgrounds when tinting widgets.
+
+The detailed countdown uses system timer text. The sand updates at scheduled points, including the finish, and after timer actions. WidgetKit can combine or delay updates, especially for short timers. Open the app for continuous falling grains.
+
 ## Run in Xcode
 
 Open **CustomSandTimer.xcodeproj** with Xcode 16 or newer. Select the **CustomSandTimer** scheme and an iOS 17 or later iPad or iPhone simulator, then choose **Product → Run**. No external packages or services are required.
 
-For a physical device, select the **CustomSandTimer** target and choose your development team under **Signing & Capabilities**. The bundle identifier is `com.helixevo.customsandtimer`. Use an identifier registered to your team if necessary. The app is independent of Day & Night Timer and requires no App Group or location access.
+Choose the same development team under **Signing & Capabilities** for both targets. Use automatic signing and confirm the **App Groups** capability has the same checked group for both.
+
+| Item | Identifier |
+| --- | --- |
+| App | `com.helixevo.customsandtimer` |
+| Widget extension | `com.helixevo.customsandtimer.widget` |
+| App Group | `group.com.helixevo.customsandtimer` |
+
+If the existing app uses a different bundle identifier, set `TIMER_BUNDLE_ID` under the project's Build Settings to that identifier. The widget ID and `TIMER_APP_GROUP` derive from it. Register the matching group for both targets with your team. The main scheme builds and embeds the extension. Archive and upload the app once, using the main app's App Store Connect record. This product is independent of Day & Night Timer.
+
+Before release, check both widget styles with a short countdown, pause and resume from the Home Screen, then reopen the app. Verify that switching between a photo and a built-in background updates both widgets. Check notifications on the device if enabled.
 
 ## Data on the device
 
-The system photo picker provides only the pictures you select. The app saves a resized copy without the source metadata in its own Application Support folder. Replacing or deleting a saved photo background removes its local copy and leaves the original in Photos. Timer settings and countdown state are stored in the app’s preferences. The app has no accounts, analytics or upload service.
+The system photo picker provides only the pictures you select. The app saves a resized copy without the source metadata in its own Application Support folder. Replacing or deleting a saved photo background removes its local copy and leaves the original in Photos. The saved timer library stays in the app’s own preferences. The App Group contains only the selected timer, countdown state, widget action and alert preference. Only a small preview of the currently selected photo is copied to that group. Selecting another background removes the previous preview. A photo chosen for a timer can be visible on the Home Screen. The app has no accounts, analytics or upload service.

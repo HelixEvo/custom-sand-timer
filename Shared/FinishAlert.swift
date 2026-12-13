@@ -3,6 +3,7 @@ import UserNotifications
 
 enum FinishAlert {
     private static let identifier = "timer-finished"
+    #if !WIDGET_EXTENSION
     private static let presenter = Presenter() // The notification center holds its delegate weakly.
 
     static func configure() {
@@ -13,6 +14,8 @@ enum FinishAlert {
         let center = UNUserNotificationCenter.current()
         return (try? await center.requestAuthorization(options: [.alert, .sound])) == true
     }
+
+    #endif
 
     // Submit changes in control order. Reusing one identifier replaces any pending finish.
     @MainActor static func update(deadline: Date?) {

@@ -27,6 +27,9 @@ struct HourglassView: View {
             }
 
             if running && elapsed > 0 && elapsed < 1 {
+                #if WIDGET_EXTENSION
+                stream(palette, end: bottomLevel, time: nil)
+                #else
                 if !reduceMotion && scenePhase == .active {
                     TimelineView(.animation(minimumInterval: 1.0 / 24.0)) { tick in
                         stream(palette, end: bottomLevel, time: tick.date.timeIntervalSinceReferenceDate)
@@ -34,6 +37,7 @@ struct HourglassView: View {
                 } else {
                     stream(palette, end: bottomLevel, time: nil)
                 }
+                #endif
             }
 
             // Keep the falling sand inside the glass and behind the front lip of its base.
