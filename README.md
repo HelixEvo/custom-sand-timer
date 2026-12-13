@@ -17,6 +17,16 @@ A visual countdown for iPad and iPhone. Save an activity with its own duration a
 
 The ring and the glass both show elapsed time. At the halfway point, half the sand by volume has transferred. The app saves the finish time when a timer starts and the exact remaining duration when it pauses. Closing the app or locking the screen does not pause a running timer. Reduce Motion keeps the sand levels and clock moving without the individual animated grains.
 
+## Child lock
+
+Open **… → Child lock** and choose **Start and lock**, **Resume and lock** or **Lock controls**, depending on the current countdown. The timer, sand and finish alert keep working. The controls stay hidden after the timer finishes or the app reopens. The detailed widget also hides its button and ignores taps from an older widget display.
+
+To unlock, hold the **bottom-left corner** of the timer for **three seconds** until the ring fills. Release early to cancel. With VoiceOver, activate **Unlock timer controls**. This option prevents accidental taps. Anyone who knows the gesture can use it.
+
+For extra protection, choose **Use a PIN…** when locking. Create and confirm a four-digit PIN the first time. After the same three-second hold, enter the PIN to unlock. Five incorrect attempts trigger a 30-second wait. To change the PIN while unlocked, choose **Use a PIN… → Change PIN** and verify the current PIN.
+
+Keep the optional PIN safe. The app stores it in this device’s private Keychain. Only the lock mode is shared with the widget in the timer state. There is no account or device passcode override. For a single-app session on a shared iPad, you can also use [Guided Access](https://support.apple.com/en-gb/111795).
+
 ## Home Screen widgets
 
 Open the app once and select your timer. Touch and hold the Home Screen, choose **Edit → Add Widget**, search for **Custom Sand Timer**, then swipe through the layouts and sizes. You can add both styles at once.
@@ -47,3 +57,11 @@ Before release, check both widget styles with a short countdown, pause and resum
 ## Data on the device
 
 The system photo picker provides only the pictures you select. The app saves a resized copy without the source metadata in its own Application Support folder. Replacing or deleting a saved photo background removes its local copy and leaves the original in Photos. The saved timer library stays in the app’s own preferences. The App Group contains only the selected timer, countdown state, widget action and alert preference. Only a small preview of the currently selected photo is copied to that group. Selecting another background removes the previous preview. A photo chosen for a timer can be visible on the Home Screen. The app has no accounts, analytics or upload service.
+
+## App Store screenshots
+
+Under **Actions → Custom Sand Timer screenshots**, choose **Run workflow** and select the release branch. This is a manual workflow. Pushes, merges and app releases do not start it. Download the three device archives from the run's **Artifacts** section within 30 days. Unzip each archive before uploading the numbered images to App Store Connect.
+
+For a local capture on a Mac with Xcode, Python 3 and an iOS Simulator runtime, run `python3 Scripts/store_screenshots.py`. To capture just the iPad, use `python3 Scripts/store_screenshots.py --device iPad`. The output goes to `build/AppStoreScreenshots/`.
+
+The capture runs the app's SwiftUI views on new simulators using example timers, English (UK) and a hidden status bar. It checks resolution and opacity, then removes only the simulators it created. It uses a temporary build and leaves the app, signing settings and personal timer data alone.

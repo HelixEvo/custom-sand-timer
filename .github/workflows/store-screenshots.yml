@@ -1,0 +1,30 @@
+name: Custom Sand Timer screenshots
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone, iPhone-Large, iPad]
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Capture native screenshots
+        run: |
+          if [ -d /Applications/Xcode_26.3.app ]; then
+            export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+          fi
+          xcodebuild -version
+          python3 -u Scripts/store_screenshots.py --device "${{ matrix.device }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Custom-Sand-Timer-${{ matrix.device }}
+          path: build/AppStoreScreenshots/${{ matrix.device }}/*.jpg
+          if-no-files-found: error
+          retention-days: 30

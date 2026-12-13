@@ -3,9 +3,12 @@ import UIKit
 
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.layoutDirection) private var layoutDirection
     @State private var model = TimerModel()
     @State private var showTimers = false
     @State private var editTimer = false
+    @State private var chooseChildLock = false
+    @State private var showChildLock = false
     @State private var confirmReset = false
     @State private var permissionDenied = false
     @AppStorage("showTime") private var showTime = true
@@ -20,12 +23,26 @@ struct ContentView: View {
             let large = proxy.size.width >= 700 && proxy.size.height >= 560
             let inset: CGFloat = large ? 32 : 16
             VStack(spacing: 0) {
-                toolbar
-                    .padding(.horizontal, inset)
-                    .padding(.top, large ? 12 : 4)
+                if !model.isLocked {
+                    toolbar
+                        .padding(.horizontal, inset)
+                        .padding(.top, large ? 12 : 4)
+                }
                 clock
                     .padding(.horizontal, inset)
                     .padding(.bottom, large ? 32 : 12)
+            }
+            // Keep the gesture in the physical bottom-left corner in both layout directions.
+            .overlay(alignment: layoutDirection == .rightToLeft ? .bottomTrailing : .bottomLeading) {
+                if model.isLocked {
+                    UnlockCorner {
+                        if model.childLock == .pin {
+                            showChildLock = true
+                        } else {
+                            model.setChildLock(nil)
+                        }
+                    }
+                }
             }
             .background {
                 ZStack {
@@ -45,6 +62,16 @@ struct ContentView: View {
         .sheet(isPresented: $showTimers) { TimerLibrary(model: model) }
         .sheet(isPresented: $editTimer) {
             TimerEditor(model: model, timer: model.current) { editTimer = false }
+        }
+        .alert("Child lock", isPresented: $chooseChildLock) {
+            Button(model.lockActionTitle) { model.setChildLock(.hold) }
+            Button("Use a PIN…") { showChildLock = true }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Hide the controls in the app and widget. Hold the bottom-left corner for three seconds to unlock. For extra protection, you can require a PIN too.")
+        }
+        .sheet(isPresented: $showChildLock) {
+            ChildLockView(model: model)
         }
         .alert("Reset this timer?", isPresented: $confirmReset) {
             Button("Reset", role: .destructive) { model.reset() }
@@ -108,6 +135,10 @@ struct ContentView: View {
                 Toggle(isOn: Binding(get: { alertOnFinish }, set: setAlert)) {
                     Label("Alert when finished", systemImage: "bell")
                 }
+                Divider()
+                Button { chooseChildLock = true } label: {
+                    Label("Child lock", systemImage: "lock.fill")
+                }
             } label: {
                 Image(systemName: "ellipsis")
                     .frame(width: 46, height: 46)
@@ -137,7 +168,7 @@ struct ContentView: View {
             let remaining = model.remaining
             TimerFace(name: model.current.name, state: model.countdown,
                       remaining: remaining, progress: 1 - remaining / duration,
-                      showTime: showTime, toggle: model.toggle, reset: {
+                      showTime: showTime, isLocked: model.isLocked, toggle: model.toggle, reset: {
                 if model.countdown.inProgress { confirmReset = true } else { model.reset() }
             })
             .onChange(of: remaining == 0, initial: true) { _, ended in
@@ -147,12 +178,55 @@ struct ContentView: View {
     }
 }
 
+/// An invisible target keeps the locked timer free of buttons. Letting go or
+/// moving out of the gesture cancels the ring without changing the timer.
+private struct UnlockCorner: View {
+    let unlock: () -> Void
+    @GestureState private var pressing = false
+    private let duration = 3.0
+
+    var body: some View {
+        ZStack {
+            Color.clear
+            if pressing {
+                Circle().fill(.black.opacity(0.45))
+                Circle().strokeBorder(.white.opacity(0.3), lineWidth: 4)
+                HoldProgress(duration: duration)
+                Image(systemName: "lock.fill")
+            }
+        }
+        .frame(width: 52, height: 52)
+        .frame(width: 96, height: 96)
+        .contentShape(Rectangle())
+        .gesture(LongPressGesture(minimumDuration: duration, maximumDistance: 30)
+            .updating($pressing) { value, state, _ in state = value }
+            .onEnded { _ in unlock() })
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Unlock timer controls")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { unlock() }
+    }
+}
+
+private struct HoldProgress: View {
+    let duration: TimeInterval
+    @State private var progress: CGFloat = 0
+
+    var body: some View {
+        Circle().inset(by: 2).trim(from: 0, to: progress)
+            .stroke(.tint, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+            .rotationEffect(.degrees(-90))
+            .onAppear { withAnimation(.linear(duration: duration)) { progress = 1 } }
+    }
+}
+
 private struct TimerFace: View {
     let name: String
     let state: Countdown
     let remaining: TimeInterval
     let progress: Double
     let showTime: Bool
+    let isLocked: Bool
     let toggle: () -> Void
     let reset: () -> Void
 
@@ -176,12 +250,14 @@ private struct TimerFace: View {
             let tall = size.height > size.width * 1.10
             let width = size.width * (wide ? 0.57 : large && !tall ? 0.76 : 1)
             let gap: CGFloat = large ? 16 : 8
+            let controlHeight: CGFloat = isLocked ? 0 : (large ? 68 : 56) + gap
+            let labelHeight: CGFloat = large ? 234 : 156
             if compact {
                 HStack(spacing: 8) {
                     VStack(spacing: gap) {
                         title(large: false)
                         readout(large: false)
-                        controls(large: false)
+                        if !isLocked { controls(large: false) }
                     }
                     .frame(maxWidth: .infinity)
                     dial(size: min(size.width * 0.43, max(100, size.height - 10)))
@@ -194,9 +270,9 @@ private struct TimerFace: View {
                         .padding(.top, tall ? gap : 0)
                     if tall { Spacer(minLength: 0) }
                     dial(size: max(110, min(width * 0.93, size.height * (tall ? 0.52 : 1),
-                                            size.height - (large ? 318 : 220))))
+                                            size.height - labelHeight - controlHeight)))
                     readout(large: large)
-                    controls(large: large)
+                    if !isLocked { controls(large: large) }
                     if !tall { Spacer(minLength: 0) }
                 }
                 .frame(width: width)
