@@ -57,7 +57,6 @@ def build(work):
             anchor = (wall: start, instant: ContinuousClock().now)
             let state: Countdown = seconds > 0 ? .running(until: start.addingTimeInterval(seconds)) : .ready
             library = Library(selected: sample.id, countdown: state)
-            TimerStorage.publish(sample, countdown: state)
             return
         }""")
     # Keep the same example time on all device sizes while allowing grains to animate.

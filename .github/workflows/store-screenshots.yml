@@ -1,8 +1,6 @@
 name: Custom Sand Timer screenshots
 on:
   workflow_dispatch:
-  push:
-    branches: [agent/store-screenshots]
 permissions:
   contents: read
 jobs:
@@ -30,12 +28,3 @@ jobs:
           path: build/AppStoreScreenshots/${{ matrix.device }}/*.jpg
           if-no-files-found: error
           retention-days: 30
-      - name: Review the simulator captures on the screenshot branch
-        run: |
-          for shot in build/AppStoreScreenshots/*/*.jpg; do
-            thumb="$RUNNER_TEMP/preview.jpg"
-            sips -Z 490 -s format jpeg -s formatOptions 70 "$shot" --out "$thumb" >/dev/null
-            echo "::group::Preview $shot"
-            base64 -b 3000 -i "$thumb" | sed "s/^/PREVIEW $(basename "$shot") /"
-            echo "::endgroup::"
-          done
