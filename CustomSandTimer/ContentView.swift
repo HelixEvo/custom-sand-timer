@@ -10,7 +10,8 @@ struct ContentView: View {
     @State private var permissionDenied = false
     @AppStorage("showTime") private var showTime = true
     @AppStorage("stayAwake") private var stayAwake = true
-    @AppStorage("alertOnFinish") private var alertOnFinish = false
+    @AppStorage(TimerStorage.alertKey) private var alertOnFinish = false
+    @AppStorage(TimerStorage.actionKey, store: TimerStorage.defaults) private var widgetAction: Data?
 
     private var running: Bool { model.countdown.deadline != nil }
 
@@ -59,18 +60,25 @@ struct ContentView: View {
         } message: {
             Text("Allow notifications in Settings to receive a sound and an alert when the timer finishes.")
         }
+        .onChange(of: model.current.backdrop.photoID, initial: true) { _, id in
+            WidgetArtwork.syncPhoto(id: id)
+        }
+        .onChange(of: widgetAction) { _, _ in model.syncFromWidget() }
         .onChange(of: model.countdown) { _, value in
             // Let a notification that's already due be delivered.
             if alertOnFinish && value != .finished { FinishAlert.update(deadline: value.deadline) }
         }
-        .onChange(of: alertOnFinish) { _, enabled in
-            FinishAlert.update(deadline: enabled ? model.countdown.deadline : nil)
+        .onChange(of: alertOnFinish, initial: true) { previous, enabled in
+            TimerStorage.defaults.set(enabled, forKey: TimerStorage.alertKey)
+            if previous != enabled {
+                FinishAlert.update(deadline: enabled ? model.countdown.deadline : nil)
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
-            model.checkExpiry()
+            model.syncFromWidget()
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { model.checkExpiry() }
+            if phase == .active { model.syncFromWidget() }
         }
         .onChange(of: stayAwake && running && scenePhase == .active, initial: true) { _, enabled in
             UIApplication.shared.isIdleTimerDisabled = enabled
@@ -133,7 +141,7 @@ struct ContentView: View {
                 if model.countdown.inProgress { confirmReset = true } else { model.reset() }
             })
             .onChange(of: remaining == 0, initial: true) { _, ended in
-                if ended { model.checkExpiry() }
+                if ended && scenePhase == .active { model.syncFromWidget() }
             }
         }
     }

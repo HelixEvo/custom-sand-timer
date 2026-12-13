@@ -44,5 +44,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>TimerAppGroup</key>
+	<string>$(TIMER_APP_GROUP)</string>
 </dict>
 </plist>
