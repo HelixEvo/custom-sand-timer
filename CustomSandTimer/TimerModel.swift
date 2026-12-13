@@ -18,7 +18,8 @@ final class TimerModel {
     }
 
     private static let key = "timerLibrary.v1"
-    private(set) var isLocked = TimerStorage.isLocked
+    private(set) var childLock = TimerStorage.read()?.childLock
+    var isLocked: Bool { childLock != nil }
 
     private var library: Library {
         didSet {
@@ -26,10 +27,10 @@ final class TimerModel {
                 UserDefaults.standard.set(data, forKey: Self.key)
             }
             if let session = TimerStorage.read(), session.timer == current,
-               session.countdown == countdown, session.isLocked == isLocked {
+               session.countdown == countdown, session.childLock == childLock {
                 return
             }
-            TimerStorage.publish(current, countdown: countdown, isLocked: isLocked)
+            TimerStorage.publish(current, countdown: countdown, childLock: childLock)
         }
     }
 
@@ -50,21 +51,29 @@ final class TimerModel {
             syncFromWidget()
         } else {
             checkExpiry()
-            TimerStorage.publish(current, countdown: countdown, isLocked: isLocked)
+            TimerStorage.publish(current, countdown: countdown, childLock: childLock)
         }
     }
 
-    func setChildLock(_ locked: Bool) {
-        guard isLocked != locked else { return }
-        let startOnLock = locked && countdown.deadline == nil
+    var lockActionTitle: String {
+        switch countdown {
+        case .running: return "Lock controls"
+        case .paused: return "Resume and lock"
+        case .ready, .finished: return "Start and lock"
+        }
+    }
+
+    func setChildLock(_ mode: ChildLockMode?) {
+        guard isLocked != (mode != nil) else { return }
+        let startOnLock = mode != nil && countdown.deadline == nil
         syncFromWidget()
-        isLocked = locked
+        childLock = mode
         if startOnLock && countdown.deadline == nil {
             // Only the explicit Start/Resume and lock buttons start a countdown.
             library.countdown.toggle(at: timerNow, duration: TimeInterval(current.seconds))
             return
         }
-        TimerStorage.publish(current, countdown: countdown, isLocked: locked)
+        TimerStorage.publish(current, countdown: countdown, childLock: childLock)
     }
 
     func syncFromWidget() {

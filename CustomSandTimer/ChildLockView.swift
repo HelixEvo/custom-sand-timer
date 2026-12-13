@@ -40,6 +40,7 @@ struct ChildLockView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @FocusState private var focused: Bool
+
     private enum Step: Equatable {
         case enter, verifyForChange, create, confirm(String)
     }
@@ -64,21 +65,17 @@ struct ChildLockView: View {
         case .verifyForChange: return "Verify your PIN before choosing a new one."
         case .create, .confirm:
             if model.isLocked { return "Your PIN is missing on this device. Set a new one to unlock the timer." }
-            return "Keep this PIN safe. You’ll need it to unlock the controls. Hold the padlock to enter it."
+            return "Keep this PIN safe. You’ll need it to unlock the controls. Hold the top-right corner for three seconds to enter it."
         case .enter:
             return model.isLocked ? "Unlock to edit or control this timer."
-                : "Hide controls in the app and widget. Hold the padlock and enter your PIN to unlock."
+                : "Hide controls in the app and widget. Hold the top-right corner for three seconds, then enter your PIN to unlock."
         }
     }
 
     private var action: String {
         if step == .create || step == .verifyForChange { return "Continue" }
         if model.isLocked { return "Unlock controls" }
-        switch model.countdown {
-        case .running: return "Lock controls"
-        case .paused: return "Resume and lock"
-        case .ready, .finished: return "Start and lock"
-        }
+        return model.lockActionTitle
     }
 
     var body: some View {
@@ -189,7 +186,7 @@ struct ChildLockView: View {
                 step = .create
                 return
             }
-            model.setChildLock(!model.isLocked)
+            model.setChildLock(model.isLocked ? nil : .pin)
             dismiss()
         } catch {
             errorMessage = "Couldn’t access your PIN. Cancel and try again."

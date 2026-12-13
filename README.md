@@ -19,13 +19,13 @@ The ring and the glass both show elapsed time. At the halfway point, half the sa
 
 ## Child lock
 
-Select a timer and open **… → Child lock**. Choose and confirm a four-digit PIN the first time. **Start and lock** starts a fresh countdown, **Resume and lock** continues a paused timer, and **Lock controls** keeps a running timer on its original schedule.
+Open **… → Child lock** and choose **Start and lock**, **Resume and lock** or **Lock controls**, depending on the current countdown. The timer, sand and finish alert keep working. The controls stay hidden after the timer finishes or the app reopens. The detailed widget also hides its button and ignores taps from an older widget display.
 
-The timer, sand, and finish alert keep working. Only a small padlock remains in the toolbar. The controls stay hidden after the timer finishes or the app reopens. The detailed widget also hides its button and ignores any taps from an older widget display.
+To unlock, hold the **top-right corner** of the timer for **three seconds** until the ring fills. Release early to cancel. With VoiceOver, activate **Unlock timer controls**. This option prevents accidental taps. Anyone who knows the gesture can use it.
 
-Hold the padlock for 1.5 seconds and enter your PIN to unlock. With VoiceOver, activate **Unlock timer controls**. After five incorrect attempts, wait 30 seconds before trying again. To change the PIN while unlocked, open **… → Child lock → Change PIN** and verify the current one.
+For extra protection, choose **Use a PIN…** when locking. Create and confirm a four-digit PIN the first time. After the same three-second hold, enter the PIN to unlock. Five incorrect attempts trigger a 30-second wait. To change the PIN while unlocked, choose **Use a PIN… → Change PIN** and verify the current PIN.
 
-Keep the PIN safe. The app stores it in this device’s private Keychain. Only the lock status is shared with the widget in the timer state. There is no account or device passcode override. For a single-app session on a shared iPad, you can also use [Guided Access](https://support.apple.com/en-gb/111795).
+Keep the optional PIN safe. The app stores it in this device’s private Keychain. Only the lock mode is shared with the widget in the timer state. There is no account or device passcode override. For a single-app session on a shared iPad, you can also use [Guided Access](https://support.apple.com/en-gb/111795).
 
 ## Home Screen widgets
 

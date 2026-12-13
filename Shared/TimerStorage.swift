@@ -1,6 +1,10 @@
 import Foundation
 import WidgetKit
 
+enum ChildLockMode: String, Codable {
+    case hold, pin
+}
+
 /// The app publishes the selected activity. A widget can only update its countdown.
 /// Each side owns one key, so an old widget action cannot replace the timer library.
 struct TimerSession: Codable {
@@ -8,10 +12,10 @@ struct TimerSession: Codable {
     let timer: ActivityTimer
     var countdown: Countdown
     // Sessions written before Child Lock omit this field.
-    fileprivate let childLock: Bool?
+    let childLock: ChildLockMode?
     var lastAction: UUID?
 
-    var isLocked: Bool { childLock ?? false }
+    var isLocked: Bool { childLock != nil }
     var revision: UUID { lastAction ?? id }
 }
 
@@ -36,8 +40,6 @@ enum TimerStorage {
         let countdown: Countdown
     }
 
-    static var isLocked: Bool { read()?.isLocked ?? false }
-
     static func read() -> TimerSession? {
         let decoder = JSONDecoder()
         guard let data = defaults.data(forKey: sessionKey),
@@ -53,9 +55,9 @@ enum TimerStorage {
     }
 
     #if !WIDGET_EXTENSION
-    static func publish(_ timer: ActivityTimer, countdown: Countdown, isLocked: Bool) {
+    static func publish(_ timer: ActivityTimer, countdown: Countdown, childLock: ChildLockMode?) {
         // Rotating the session ID also invalidates taps queued before a lock or unlock.
-        let session = TimerSession(id: UUID(), timer: timer, countdown: countdown, childLock: isLocked)
+        let session = TimerSession(id: UUID(), timer: timer, countdown: countdown, childLock: childLock)
         guard let data = try? JSONEncoder().encode(session) else { return }
         defaults.set(data, forKey: sessionKey)
         WidgetCenter.shared.reloadAllTimelines()

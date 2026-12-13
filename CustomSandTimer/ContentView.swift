@@ -6,6 +6,7 @@ struct ContentView: View {
     @State private var model = TimerModel()
     @State private var showTimers = false
     @State private var editTimer = false
+    @State private var chooseChildLock = false
     @State private var showChildLock = false
     @State private var confirmReset = false
     @State private var permissionDenied = false
@@ -21,25 +22,25 @@ struct ContentView: View {
             let large = proxy.size.width >= 700 && proxy.size.height >= 560
             let inset: CGFloat = large ? 32 : 16
             VStack(spacing: 0) {
-                Group {
-                    if model.isLocked {
-                        Image(systemName: "lock.fill")
-                            .frame(width: 46, height: 46)
-                            .glassControl()
-                            .onLongPressGesture(minimumDuration: 1.5, maximumDistance: 24) { showChildLock = true }
-                            .accessibilityLabel("Unlock timer controls")
-                            .accessibilityAddTraits(.isButton)
-                            .accessibilityAction { showChildLock = true }
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                    } else {
-                        toolbar
-                    }
+                if !model.isLocked {
+                    toolbar
+                        .padding(.horizontal, inset)
+                        .padding(.top, large ? 12 : 4)
                 }
-                .padding(.horizontal, inset)
-                .padding(.top, large ? 12 : 4)
                 clock
                     .padding(.horizontal, inset)
                     .padding(.bottom, large ? 32 : 12)
+            }
+            .overlay(alignment: .topTrailing) {
+                if model.isLocked {
+                    UnlockCorner {
+                        if model.childLock == .pin {
+                            showChildLock = true
+                        } else {
+                            model.setChildLock(nil)
+                        }
+                    }
+                }
             }
             .background {
                 ZStack {
@@ -59,6 +60,13 @@ struct ContentView: View {
         .sheet(isPresented: $showTimers) { TimerLibrary(model: model) }
         .sheet(isPresented: $editTimer) {
             TimerEditor(model: model, timer: model.current) { editTimer = false }
+        }
+        .alert("Child lock", isPresented: $chooseChildLock) {
+            Button(model.lockActionTitle) { model.setChildLock(.hold) }
+            Button("Use a PIN…") { showChildLock = true }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Hide the controls in the app and widget. Hold the top-right corner for three seconds to unlock. For extra protection, you can require a PIN too.")
         }
         .sheet(isPresented: $showChildLock) {
             ChildLockView(model: model)
@@ -126,7 +134,7 @@ struct ContentView: View {
                     Label("Alert when finished", systemImage: "bell")
                 }
                 Divider()
-                Button { showChildLock = true } label: {
+                Button { chooseChildLock = true } label: {
                     Label("Child lock", systemImage: "lock.fill")
                 }
             } label: {
@@ -165,6 +173,48 @@ struct ContentView: View {
                 if ended && scenePhase == .active { model.syncFromWidget() }
             }
         }
+    }
+}
+
+/// An invisible target keeps the locked timer free of buttons. Letting go or
+/// moving out of the gesture cancels the ring without changing the timer.
+private struct UnlockCorner: View {
+    let unlock: () -> Void
+    @GestureState private var pressing = false
+    private let duration = 3.0
+
+    var body: some View {
+        ZStack {
+            Color.clear
+            if pressing {
+                Circle().fill(.black.opacity(0.45))
+                Circle().strokeBorder(.white.opacity(0.3), lineWidth: 4)
+                HoldProgress(duration: duration)
+                Image(systemName: "lock.fill")
+            }
+        }
+        .frame(width: 52, height: 52)
+        .frame(width: 96, height: 96)
+        .contentShape(Rectangle())
+        .gesture(LongPressGesture(minimumDuration: duration, maximumDistance: 30)
+            .updating($pressing) { value, state, _ in state = value }
+            .onEnded { _ in unlock() })
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Unlock timer controls")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { unlock() }
+    }
+}
+
+private struct HoldProgress: View {
+    let duration: TimeInterval
+    @State private var progress: CGFloat = 0
+
+    var body: some View {
+        Circle().inset(by: 2).trim(from: 0, to: progress)
+            .stroke(.tint, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+            .rotationEffect(.degrees(-90))
+            .onAppear { withAnimation(.linear(duration: duration)) { progress = 1 } }
     }
 }
 

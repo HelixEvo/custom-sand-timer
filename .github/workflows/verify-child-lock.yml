@@ -1,0 +1,111 @@
+name: Verify the child lock release and embedded widget
+on:
+  push:
+    branches: [agent/child-lock]
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build a Release archive for iPad and iPhone
+        run: |
+          if [ -d /Applications/Xcode_26.3.app ]; then
+            export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+          fi
+          xcodebuild -version
+          xcodebuild -quiet -project CustomSandTimer.xcodeproj -scheme CustomSandTimer -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Sand.xcarchive" CODE_SIGNING_ALLOWED=NO archive
+      - name: Inspect extension embedding and resources
+        run: |
+          cd "$RUNNER_TEMP/Sand.xcarchive/Products/Applications"
+          python3 - <<'PY'
+          from pathlib import Path
+          import plistlib
+          app = Path('CustomSandTimer.app')
+          widget = app / 'PlugIns/CustomSandTimerWidget.appex'
+          for bundle, suffix in [(app,''), (widget,'.widget')]:
+              meta=plistlib.loads((bundle / 'Info.plist').read_bytes())
+              assert meta['CFBundleIdentifier']=='com.helixevo.customsandtimer'+suffix
+              assert meta['TimerAppGroup']=='group.com.helixevo.customsandtimer'
+              assert meta['CFBundleShortVersionString']=='1.0' and meta['CFBundleVersion']=='2'
+              assert (bundle / meta['CFBundleExecutable']).is_file()
+              assert (bundle / 'PrivacyInfo.xcprivacy').is_file()
+              print(bundle,meta['CFBundleIdentifier'],meta['TimerAppGroup'])
+          assert meta['NSExtension']['NSExtensionPointIdentifier']=='com.apple.widgetkit-extension'
+          for scene in ['Swimming', 'Lunch', 'Hometime']:
+              assert (widget / (scene+'.jpg')).stat().st_size > 0
+          print('Embedded WidgetKit extension and all illustrations are present')
+          PY
+  preview:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: View the locked timer on a clean iPad simulator
+        run: |
+          if [ -d /Applications/Xcode_26.3.app ]; then
+            export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+          fi
+          xcodebuild -version
+          echo 'Preparing iPad simulator preview'
+          # Supply sample input only in a disposable simulator checkout.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('CustomSandTimer/ContentView.swift')
+          p.write_text(p.read_text().replace('var showChildLock = false', 'var showChildLock = ProcessInfo.processInfo.environment["SCENE"] != nil'))
+          anchor = '.onChange(of: model.current.backdrop.photoID'
+          p.write_text(p.read_text().replace(anchor, '.onAppear { if ProcessInfo.processInfo.environment["HOLD"] == "1" { model.setChildLock(.hold) } }\n        ' + anchor))
+          p = Path('CustomSandTimer/ChildLockView.swift')
+          trigger = 'if try ChildLockPIN.read() == nil { step = .create }'
+          p.write_text(p.read_text().replace(trigger, trigger + """
+                          if let scene = ProcessInfo.processInfo.environment["SCENE"],
+                             let sample = ProcessInfo.processInfo.environment["SAMPLE"] {
+                              Task { @MainActor in
+                                  try? await Task.sleep(for: .seconds(1))
+                                  digits = sample
+                                  submit()
+                                  if scene == "Setup" {
+                                      digits = sample
+                                      submit()
+                                  }
+                              }
+                          }
+          """))
+          PY
+          xcodebuild -quiet -project CustomSandTimer.xcodeproj -scheme CustomSandTimer -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/preview" ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES build
+          echo 'Booting a fresh iPad'
+          python3 - <<'PY'
+          import json, subprocess
+          info = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', '-j']))
+          kind = next(d['identifier'] for d in info['devicetypes'] if d['name'].startswith('iPad Pro 13-inch'))
+          runtime = max((r for r in info['runtimes'] if 'SimRuntime.iOS' in r['identifier'] and r.get('isAvailable')),key=lambda r:tuple(map(int,r['version'].split('.'))))
+          import pathlib
+          udid = subprocess.check_output(['xcrun', 'simctl', 'create', 'Lock Preview', kind, runtime['identifier']], text=True).strip()
+          pathlib.Path('device-id').write_text(udid)
+          PY
+          DEVICE=$(cat device-id)
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" "$RUNNER_TEMP/preview/Build/Products/Debug-iphonesimulator/CustomSandTimer.app"
+          SAMPLE=$(jot -r 1 1000 8999)
+          for name in 01-Setup 02-Relaunch 03-Incorrect 04-Unlocked 05-Hold 06-HoldRelaunch; do
+            unset SIMCTL_CHILD_SCENE SIMCTL_CHILD_SAMPLE SIMCTL_CHILD_HOLD
+            echo "$name"
+            if [ "$name" = 05-Hold ]; then
+              export SIMCTL_CHILD_HOLD=1
+            elif [ "$name" != 02-Relaunch ] && [ "$name" != 06-HoldRelaunch ]; then
+              export SIMCTL_CHILD_SCENE=$(echo "$name" | cut -c4-)
+              export SIMCTL_CHILD_SAMPLE=$SAMPLE
+              if [ "$name" = 03-Incorrect ]; then export SIMCTL_CHILD_SAMPLE=$((SAMPLE+1)); fi
+            fi
+            xcrun simctl launch --terminate-running-process "$DEVICE" com.helixevo.customsandtimer
+            sleep 12
+            xcrun simctl io "$DEVICE" screenshot --type=jpeg "$RUNNER_TEMP/$name.jpg"
+            sips -Z 760 "$RUNNER_TEMP/$name.jpg" --out "$RUNNER_TEMP/small.jpg"
+            base64 -i "$RUNNER_TEMP/small.jpg" -b 1500 | sed "s/^/PREVIEW $name.jpg /"
+          done
