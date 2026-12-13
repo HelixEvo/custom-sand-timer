@@ -5,6 +5,54 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		96F34BEA97FD986EA8B03F2C /* Hometime.jpg in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = 644731ED17C5E66E603B000A /* Hometime.jpg */;
+		};
+		63440517E04CFA2CBC6CB1ED /* Swimming.jpg in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = 3850CA421ADB4B7F60305465 /* Swimming.jpg */;
+		};
+		9C43F56C6D181176267651ED /* Lunch.jpg in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = EDF49C2727ECD4D4E51AA985 /* Lunch.jpg */;
+		};
+		4CC9E43AC1E67C57E6EE398F /* CustomSandTimerWidget.appex in Embed App Extensions */ = {
+			isa = PBXBuildFile;
+			fileRef = CDD371C0BB862BDE3BE9F8BD /* CustomSandTimerWidget.appex */;
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		04CD1F6149F7A96DDB0A856E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E858690C515CD55F7D9257C8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E1D721768FE672BBEAAA11E8;
+			remoteInfo = CustomSandTimerWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		880DD4AB9CA511E21C6701C5 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4CC9E43AC1E67C57E6EE398F /* CustomSandTimerWidget.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		7252478F4F673D43DCB26F2A /* CustomSandTimer.app */ = {
 			isa = PBXFileReference;
@@ -13,15 +61,52 @@
 			path = CustomSandTimer.app;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
+		CDD371C0BB862BDE3BE9F8BD /* CustomSandTimerWidget.appex */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = CustomSandTimerWidget.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		644731ED17C5E66E603B000A /* Hometime.jpg */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = image.jpeg;
+			name = Hometime.jpg;
+			path = Hometime.imageset/Hometime.jpg;
+			sourceTree = "<group>";
+		};
+		3850CA421ADB4B7F60305465 /* Swimming.jpg */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = image.jpeg;
+			name = Swimming.jpg;
+			path = Swimming.imageset/Swimming.jpg;
+			sourceTree = "<group>";
+		};
+		EDF49C2727ECD4D4E51AA985 /* Lunch.jpg */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = image.jpeg;
+			name = Lunch.jpg;
+			path = Lunch.imageset/Lunch.jpg;
+			sourceTree = "<group>";
+		};
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
 		62CFD9A06279F7267E01547E /* Exceptions for "CustomSandTimer" folder in "CustomSandTimer" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				CustomSandTimer.entitlements,
 				Info.plist,
 			);
 			target = F7B6B9B5BFDCD4BB2B499C81 /* CustomSandTimer */;
+		};
+		CE8155C13117795CF1CDE076 /* Exceptions for "CustomSandTimerWidget" folder in "CustomSandTimerWidget" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				CustomSandTimerWidget.entitlements,
+				Info.plist,
+			);
+			target = E1D721768FE672BBEAAA11E8 /* CustomSandTimerWidget */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -34,10 +119,29 @@
 			path = CustomSandTimer;
 			sourceTree = "<group>";
 		};
+		B70C531C9522AC66980E4738 /* CustomSandTimerWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				CE8155C13117795CF1CDE076 /* Exceptions for "CustomSandTimerWidget" folder in "CustomSandTimerWidget" target */,
+			);
+			path = CustomSandTimerWidget;
+			sourceTree = "<group>";
+		};
+		E58F6E193FFE6C97C3C81CEA /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		F4AA4507CAFA15E70FCF1AFF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B96482FC612A3EF3903BF25E /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = ();
@@ -50,6 +154,9 @@
 			isa = PBXGroup;
 			children = (
 				31F9E23EE1E8D3243EBB7AD3 /* CustomSandTimer */,
+				B70C531C9522AC66980E4738 /* CustomSandTimerWidget */,
+				E58F6E193FFE6C97C3C81CEA /* Shared */,
+				6E6DFE4593FCABF106F59BAD /* Widget Image Resources */,
 				2B252DAD8CF5EABDF486E8C2 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -58,8 +165,20 @@
 			isa = PBXGroup;
 			children = (
 				7252478F4F673D43DCB26F2A /* CustomSandTimer.app */,
+				CDD371C0BB862BDE3BE9F8BD /* CustomSandTimerWidget.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		6E6DFE4593FCABF106F59BAD /* Widget Image Resources */ = {
+			isa = PBXGroup;
+			children = (
+				644731ED17C5E66E603B000A /* Hometime.jpg */,
+				3850CA421ADB4B7F60305465 /* Swimming.jpg */,
+				EDF49C2727ECD4D4E51AA985 /* Lunch.jpg */,
+			);
+			name = "Widget Image Resources";
+			path = CustomSandTimer/Assets.xcassets;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -72,17 +191,41 @@
 				D4ADF9327DA500864CB6F62C /* Sources */,
 				F4AA4507CAFA15E70FCF1AFF /* Frameworks */,
 				360D6492C1D0257CA1EAE172 /* Resources */,
+				880DD4AB9CA511E21C6701C5 /* Embed App Extensions */,
 			);
 			buildRules = ();
-			dependencies = ();
+			dependencies = (
+				B8E7F2E412939B7BE773CF7F /* PBXTargetDependency */,
+			);
 			fileSystemSynchronizedGroups = (
 				31F9E23EE1E8D3243EBB7AD3 /* CustomSandTimer */,
+				E58F6E193FFE6C97C3C81CEA /* Shared */,
 			);
 			name = CustomSandTimer;
 			packageProductDependencies = ();
 			productName = CustomSandTimer;
 			productReference = 7252478F4F673D43DCB26F2A /* CustomSandTimer.app */;
 			productType = "com.apple.product-type.application";
+		};
+		E1D721768FE672BBEAAA11E8 /* CustomSandTimerWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 32FAC673F30760C86622A9FD /* Build configuration list for PBXNativeTarget "CustomSandTimerWidget" */;
+			buildPhases = (
+				6F0BBEF8C971ACDD685E5F42 /* Sources */,
+				B96482FC612A3EF3903BF25E /* Frameworks */,
+				90FEFF6747725F5AE09330B7 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (
+				B70C531C9522AC66980E4738 /* CustomSandTimerWidget */,
+				E58F6E193FFE6C97C3C81CEA /* Shared */,
+			);
+			name = CustomSandTimerWidget;
+			packageProductDependencies = ();
+			productName = CustomSandTimerWidget;
+			productReference = CDD371C0BB862BDE3BE9F8BD /* CustomSandTimerWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -97,6 +240,20 @@
 					F7B6B9B5BFDCD4BB2B499C81 = {
 						CreatedOnToolsVersion = 16.0;
 						ProvisioningStyle = Automatic;
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = {
+								enabled = 1;
+							};
+						};
+					};
+					E1D721768FE672BBEAAA11E8 = {
+						CreatedOnToolsVersion = 16.0;
+						ProvisioningStyle = Automatic;
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = {
+								enabled = 1;
+							};
+						};
 					};
 				};
 			};
@@ -115,6 +272,7 @@
 			projectRoot = "";
 			targets = (
 				F7B6B9B5BFDCD4BB2B499C81 /* CustomSandTimer */,
+				E1D721768FE672BBEAAA11E8 /* CustomSandTimerWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -126,6 +284,16 @@
 			files = ();
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		90FEFF6747725F5AE09330B7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				96F34BEA97FD986EA8B03F2C /* Hometime.jpg in Resources */,
+				63440517E04CFA2CBC6CB1ED /* Swimming.jpg in Resources */,
+				9C43F56C6D181176267651ED /* Lunch.jpg in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -135,7 +303,21 @@
 			files = ();
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6F0BBEF8C971ACDD685E5F42 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B8E7F2E412939B7BE773CF7F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E1D721768FE672BBEAAA11E8 /* CustomSandTimerWidget */;
+			targetProxy = 04CD1F6149F7A96DDB0A856E /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		E1DB7A20729F6FC531F13D1C /* Debug */ = {
@@ -144,14 +326,22 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TIMER_APP_GROUP = "group.$(TIMER_BUNDLE_ID)";
+				TIMER_BUNDLE_ID = com.helixevo.customsandtimer;
 			};
 			name = Debug;
 		};
@@ -161,13 +351,21 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
 				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TIMER_APP_GROUP = "group.$(TIMER_BUNDLE_ID)";
+				TIMER_BUNDLE_ID = com.helixevo.customsandtimer;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -177,21 +375,16 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = CustomSandTimer/CustomSandTimer.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = CustomSandTimer/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.helixevo.customsandtimer;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TIMER_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SUPPORTS_MACCATALYST = NO;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -200,21 +393,56 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = CustomSandTimer/CustomSandTimer.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = CustomSandTimer/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.helixevo.customsandtimer;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TIMER_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SUPPORTS_MACCATALYST = NO;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		27C1004D067338CE56794F91 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = CustomSandTimerWidget/CustomSandTimerWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CustomSandTimerWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TIMER_BUNDLE_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_EXTENSION";
+			};
+			name = Debug;
+		};
+		E0ADF2CECF46F7431796D23D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = CustomSandTimerWidget/CustomSandTimerWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CustomSandTimerWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TIMER_BUNDLE_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_EXTENSION";
 			};
 			name = Release;
 		};
@@ -235,6 +463,15 @@
 			buildConfigurations = (
 				BEB0F1922E0BB800D2AE8D6A /* Debug */,
 				B31159B7CBB994AB97690E11 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		32FAC673F30760C86622A9FD /* Build configuration list for PBXNativeTarget "CustomSandTimerWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				27C1004D067338CE56794F91 /* Debug */,
+				E0ADF2CECF46F7431796D23D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
