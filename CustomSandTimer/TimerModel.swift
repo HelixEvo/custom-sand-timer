@@ -81,6 +81,14 @@ final class TimerModel {
         var countdown = Countdown.ready
     }
 
+    // ContinuousClock includes sleep and ignores edits to the device clock. The wall
+    // date is only the persisted reference for a cold launch and notification scheduling.
+    @ObservationIgnored private var anchor = (wall: Date(), instant: ContinuousClock().now)
+    private var timerNow: Date {
+        let elapsed = anchor.instant.duration(to: ContinuousClock().now).components
+        return anchor.wall.addingTimeInterval(Double(elapsed.seconds) + Double(elapsed.attoseconds) / 1e18)
+    }
+
     private static let key = "timerLibrary.v1"
     private var library: Library {
         didSet {
@@ -105,13 +113,26 @@ final class TimerModel {
     var current: ActivityTimer { timers.first { $0.id == library.selected } ?? timers[0] }
     var countdown: Countdown { library.countdown }
 
+    var remaining: TimeInterval {
+        countdown.remaining(at: timerNow, duration: TimeInterval(current.seconds))
+    }
+
     func checkExpiry() {
-        if let end = countdown.deadline, end <= Date() { library.countdown = .finished }
+        let now = timerNow
+        let drift = Date().timeIntervalSince(now)
+        if abs(drift) > 0.5 { anchor.wall.addTimeInterval(drift) }
+        guard let end = countdown.deadline else { return }
+        if end <= now {
+            library.countdown = .finished
+        } else if abs(drift) > 0.5 {
+            library.countdown = .running(until: end.addingTimeInterval(drift))
+        }
     }
 
     func toggle() {
         let duration = TimeInterval(current.seconds)
-        library.countdown.toggle(at: Date(), duration: duration)
+        let now = timerNow
+        library.countdown.toggle(at: now, duration: duration)
     }
 
     func reset() { library.countdown = .ready }

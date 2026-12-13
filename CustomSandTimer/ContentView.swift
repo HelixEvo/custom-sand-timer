@@ -66,6 +66,9 @@ struct ContentView: View {
         .onChange(of: alertOnFinish) { _, enabled in
             FinishAlert.update(deadline: enabled ? model.countdown.deadline : nil)
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            model.checkExpiry()
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { model.checkExpiry() }
         }
@@ -122,8 +125,8 @@ struct ContentView: View {
         let duration = TimeInterval(model.current.seconds)
         // The grain stream has its own 24 Hz clock. Larger intervals need fewer redraws of the pile.
         let interval = min(0.25, max(0.05, duration / 2000))
-        return TimelineView(.animation(minimumInterval: interval, paused: !running || scenePhase != .active)) { tick in
-            let remaining = model.countdown.remaining(at: tick.date, duration: duration)
+        return TimelineView(.animation(minimumInterval: interval, paused: !running || scenePhase != .active)) { _ in
+            let remaining = model.remaining
             TimerFace(name: model.current.name, state: model.countdown,
                       remaining: remaining, progress: 1 - remaining / duration,
                       showTime: showTime, toggle: model.toggle, reset: {
@@ -161,8 +164,9 @@ private struct TimerFace: View {
             let size = proxy.size
             let compact = size.height < 485 && size.width > size.height
             let wide = !compact && size.width > size.height * 1.12
-            let width = wide ? size.width * 0.57 : size.width
             let large = min(size.width, size.height) > 560
+            // Keep space for the scene on the left, including on portrait iPads.
+            let width = size.width * (wide ? 0.57 : large ? 0.76 : 1)
             let gap: CGFloat = large ? 16 : 8
             if compact {
                 HStack(spacing: 8) {
@@ -179,13 +183,13 @@ private struct TimerFace: View {
                 VStack(spacing: gap) {
                     Spacer(minLength: 0)
                     title(large: large)
-                    dial(size: max(110, min(width * 0.96, size.height - (large ? 318 : 220))))
+                    dial(size: max(110, min(width * 0.93, size.height - (large ? 318 : 220))))
                     readout(large: large)
                     controls(large: large)
                     Spacer(minLength: 0)
                 }
                 .frame(width: width)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: wide ? .trailing : .center)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: large || wide ? .trailing : .center)
             }
         }
     }
@@ -204,7 +208,7 @@ private struct TimerFace: View {
         return ZStack {
             Circle()
                 .fill(.ultraThinMaterial)
-                .environment(\.colorScheme, .dark)
+                .opacity(0.65)
                 .overlay(Circle().fill(LinearGradient(colors: [.white.opacity(0.12), .clear, .black.opacity(0.14)],
                                                       startPoint: .topLeading, endPoint: .bottomTrailing)))
                 .shadow(color: .black.opacity(0.2), radius: size * 0.045, y: 6)
