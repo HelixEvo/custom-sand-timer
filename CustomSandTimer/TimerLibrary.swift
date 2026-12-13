@@ -11,10 +11,7 @@ struct SceneImage: View {
                 LinearGradient(colors: [Color.teal, Color.indigo], startPoint: .top, endPoint: .bottom)
                 switch backdrop {
                 case let .illustration(scene):
-                    // The illustrations put their most recognisable detail on the left.
-                    Image(scene.rawValue)
-                        .resizable().scaledToFill()
-                        .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
+                    illustration(scene, in: proxy.size)
                 case .photo:
                     ZStack {
                         if let photo {
@@ -37,6 +34,29 @@ struct SceneImage: View {
             if !Task.isCancelled { photo = result }
         }
         .accessibilityHidden(true)
+    }
+
+    // Preserve the illustrated subject above the glass on tall displays. The lower
+    // edge blends into the same scene's colours so the controls have a quiet backdrop.
+    @ViewBuilder private func illustration(_ scene: Illustration, in size: CGSize) -> some View {
+        let artwork = Image(scene.rawValue).resizable().scaledToFill()
+        if !thumbnail && size.height > size.width * 1.12 {
+            let height = max(size.width * 0.75, size.height * 0.55)
+            ZStack(alignment: .top) {
+                artwork
+                    .frame(width: size.width, height: size.height, alignment: .leading)
+                    .clipped()
+                    .blur(radius: size.width * 0.09, opaque: true)
+                artwork
+                    .frame(width: size.width, height: height, alignment: .leading)
+                    .clipped()
+                    .mask(LinearGradient(stops: [
+                        .init(color: .white, location: 0.78), .init(color: .clear, location: 1)
+                    ], startPoint: .top, endPoint: .bottom))
+            }
+        } else {
+            artwork.frame(width: size.width, height: size.height, alignment: .leading)
+        }
     }
 }
 

@@ -165,8 +165,8 @@ private struct TimerFace: View {
             let compact = size.height < 485 && size.width > size.height
             let wide = !compact && size.width > size.height * 1.12
             let large = min(size.width, size.height) > 560
-            // Keep space for the scene on the left, including on portrait iPads.
-            let width = size.width * (wide ? 0.57 : large ? 0.76 : 1)
+            let tall = size.height > size.width * 1.10
+            let width = size.width * (wide ? 0.57 : large && !tall ? 0.76 : 1)
             let gap: CGFloat = large ? 16 : 8
             if compact {
                 HStack(spacing: 8) {
@@ -181,15 +181,18 @@ private struct TimerFace: View {
                 .frame(maxHeight: .infinity)
             } else {
                 VStack(spacing: gap) {
-                    Spacer(minLength: 0)
+                    if !tall { Spacer(minLength: 0) }
                     title(large: large)
-                    dial(size: max(110, min(width * 0.93, size.height - (large ? 318 : 220))))
+                        .padding(.top, tall ? gap : 0)
+                    if tall { Spacer(minLength: 0) }
+                    dial(size: max(110, min(width * 0.93, size.height * (tall ? 0.52 : 1),
+                                            size.height - (large ? 318 : 220))))
                     readout(large: large)
                     controls(large: large)
-                    Spacer(minLength: 0)
+                    if !tall { Spacer(minLength: 0) }
                 }
                 .frame(width: width)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: large || wide ? .trailing : .center)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: wide || (large && !tall) ? .trailing : .center)
             }
         }
     }
