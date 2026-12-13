@@ -17,6 +17,16 @@ A visual countdown for iPad and iPhone. Save an activity with its own duration a
 
 The ring and the glass both show elapsed time. At the halfway point, half the sand by volume has transferred. The app saves the finish time when a timer starts and the exact remaining duration when it pauses. Closing the app or locking the screen does not pause a running timer. Reduce Motion keeps the sand levels and clock moving without the individual animated grains.
 
+## Child lock
+
+Select a timer and open **… → Child lock**. Choose and confirm a four-digit PIN the first time. **Start and lock** starts a fresh countdown, **Resume and lock** continues a paused timer, and **Lock controls** keeps a running timer on its original schedule.
+
+The timer, sand, and finish alert keep working. Only a small padlock remains in the toolbar. The controls stay hidden after the timer finishes or the app reopens. The detailed widget also hides its button and ignores any taps from an older widget display.
+
+Hold the padlock for 1.5 seconds and enter your PIN to unlock. With VoiceOver, activate **Unlock timer controls**. After five incorrect attempts, wait 30 seconds before trying again. To change the PIN while unlocked, open **… → Child lock → Change PIN** and verify the current one.
+
+Keep the PIN safe. The app stores it in this device’s private Keychain. Only the lock status is shared with the widget in the timer state. There is no account or device passcode override. For a single-app session on a shared iPad, you can also use [Guided Access](https://support.apple.com/en-gb/111795).
+
 ## Home Screen widgets
 
 Open the app once and select your timer. Touch and hold the Home Screen, choose **Edit → Add Widget**, search for **Custom Sand Timer**, then swipe through the layouts and sizes. You can add both styles at once.
