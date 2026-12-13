@@ -118,7 +118,12 @@ struct TimerWidgetFace: View {
 
     @ViewBuilder
     private func control(compact: Bool) -> some View {
-        if let revision = entry.revision {
+        if entry.isLocked {
+            Image(systemName: "lock.fill")
+                .font(.headline)
+                .frame(width: 34, height: 34)
+                .accessibilityLabel("Child lock is on")
+        } else if let revision = entry.revision {
             let action = entry.countdown.actionTitle
             Button(intent: ToggleSandTimer(revision: revision, action: action)) {
                 HStack(spacing: 5) {
