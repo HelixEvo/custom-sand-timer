@@ -139,6 +139,17 @@ struct ContentView: View {
                 Button { chooseChildLock = true } label: {
                     Label("Child lock", systemImage: "lock.fill")
                 }
+                Divider()
+                if let policy = URL(string: "https://github.com/HelixEvo/custom-sand-timer/blob/main/PRIVACY.md") {
+                    Link(destination: policy) {
+                        Label("Privacy policy", systemImage: "hand.raised.fill")
+                    }
+                }
+                if let support = URL(string: "https://github.com/HelixEvo/custom-sand-timer/blob/main/SUPPORT.md") {
+                    Link(destination: support) {
+                        Label("Get support", systemImage: "questionmark.circle")
+                    }
+                }
             } label: {
                 Image(systemName: "ellipsis")
                     .frame(width: 46, height: 46)
