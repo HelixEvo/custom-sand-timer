@@ -21,13 +21,13 @@ struct ToggleSandTimer: AppIntent {
     static var title: LocalizedStringResource = "Control the selected sand timer"
     static var isDiscoverable: Bool = false
 
-    @Parameter(title: "Timer") var timerID: String
+    @Parameter(title: "Timer revision") var revision: String
     @Parameter(title: "Action") var action: String
 
     init() {}
 
-    init(timerID: UUID, action: String) {
-        self.timerID = timerID.uuidString
+    init(revision: UUID, action: String) {
+        self.revision = revision.uuidString
         self.action = action
     }
 
@@ -35,15 +35,13 @@ struct ToggleSandTimer: AppIntent {
     func perform() async throws -> some IntentResult {
         let now = Date()
         // A delayed Pause tap must never start a finished or newly selected timer.
-        guard var state = TimerStorage.read(), state.current.id.uuidString == timerID,
+        guard let state = TimerStorage.read(), state.revision.uuidString == revision,
               state.countdown.at(now).actionTitle == action else { return .result() }
 
-        let duration = TimeInterval(state.current.seconds)
-        state.countdown = state.countdown.at(now)
-        state.countdown.toggle(at: now, duration: duration)
-        TimerStorage.save(state)
-        if TimerStorage.defaults.bool(forKey: TimerStorage.alertKey) {
-            FinishAlert.update(deadline: state.countdown.deadline)
+        var countdown = state.countdown.at(now)
+        countdown.toggle(at: now, duration: TimeInterval(state.timer.seconds))
+        if TimerStorage.apply(countdown, to: state), TimerStorage.defaults.bool(forKey: TimerStorage.alertKey) {
+            FinishAlert.update(deadline: countdown.deadline)
         }
         return .result()
     }

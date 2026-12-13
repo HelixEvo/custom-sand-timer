@@ -6,7 +6,7 @@ struct TimerEntry: TimelineEntry {
     let timer: ActivityTimer
     let countdown: Countdown
     let artwork: UIImage?
-    let configured: Bool
+    let revision: UUID?
 
     var remaining: TimeInterval {
         countdown.remaining(at: date, duration: TimeInterval(timer.seconds))
@@ -38,14 +38,15 @@ struct TimerTimeline: TimelineProvider {
             // Prepare a bounded set of sand levels, including the exact finish. Short
             // countdowns get a few milestones which the system may combine.
             let seconds = TimeInterval(first.timer.seconds)
-            let steps = min(60, max(1, min(Int(seconds / 60), 4), Int(seconds / 300)))
+            let shortTimerSteps = min(4, max(1, Int(seconds / 60)))
+            let steps = min(60, max(shortTimerSteps, Int(seconds / 300)))
             for step in 1...steps {
                 let date = step == steps ? range.upperBound :
                     range.lowerBound.addingTimeInterval(seconds * Double(step) / Double(steps))
                 guard date > first.date else { continue }
                 entries.append(TimerEntry(date: date, timer: first.timer,
                                           countdown: first.countdown.at(date),
-                                          artwork: first.artwork, configured: true))
+                                          artwork: first.artwork, revision: first.revision))
             }
         }
         // After expiry the state stays fixed until a user action requests a new timeline.
@@ -55,16 +56,16 @@ struct TimerTimeline: TimelineProvider {
     private func current(in context: Context) -> TimerEntry {
         let now = Date()
         let saved = TimerStorage.read()
-        let timer = saved?.current ?? ActivityTimer.examples[0]
+        let timer = saved?.timer ?? ActivityTimer.examples[0]
         return TimerEntry(date: now, timer: timer, countdown: saved?.countdown.at(now) ?? .ready,
-                          artwork: image(timer, in: context), configured: saved != nil)
+                          artwork: image(timer, in: context), revision: saved?.revision)
     }
 
     private func sample(in context: Context) -> TimerEntry {
         let now = Date()
         let timer = ActivityTimer.examples[1]
         return TimerEntry(date: now, timer: timer, countdown: .running(until: now.addingTimeInterval(960)),
-                          artwork: image(timer, in: context), configured: true)
+                          artwork: image(timer, in: context), revision: UUID())
     }
 
     private func image(_ timer: ActivityTimer, in context: Context) -> UIImage? {

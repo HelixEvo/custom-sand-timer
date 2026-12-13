@@ -118,9 +118,9 @@ struct TimerWidgetFace: View {
 
     @ViewBuilder
     private func control(compact: Bool) -> some View {
-        if entry.configured {
+        if let revision = entry.revision {
             let action = entry.countdown.actionTitle
-            Button(intent: ToggleSandTimer(timerID: entry.timer.id, action: action)) {
+            Button(intent: ToggleSandTimer(revision: revision, action: action)) {
                 HStack(spacing: 5) {
                     Image(systemName: entry.interval == nil ? "play.fill" : "pause.fill")
                     if !compact { Text(action).lineLimit(1).minimumScaleFactor(0.7) }

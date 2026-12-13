@@ -71,11 +71,3 @@ enum Countdown: Equatable, Codable {
         }
     }
 }
-
-struct TimerState: Codable, Equatable {
-    var timers = ActivityTimer.examples
-    var selected = ActivityTimer.examples[0].id
-    var countdown = Countdown.ready
-
-    var current: ActivityTimer { timers.first { $0.id == selected } ?? timers[0] }
-}

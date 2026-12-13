@@ -1,8 +1,20 @@
 import Foundation
 import WidgetKit
 
+/// The app publishes the selected activity. A widget can only update its countdown.
+/// Each side owns one key, so an old widget action cannot replace the timer library.
+struct TimerSession: Codable {
+    let id: UUID
+    let timer: ActivityTimer
+    var countdown: Countdown
+    var lastAction: UUID?
+
+    var revision: UUID { lastAction ?? id }
+}
+
 enum TimerStorage {
-    static let libraryKey = "timerLibrary.v1"
+    private static let sessionKey = "selectedTimer.v1"
+    static let actionKey = "timerAction.v1"
     static let alertKey = "alertOnFinish"
     private static let group = Bundle.main.object(forInfoDictionaryKey: "TimerAppGroup") as? String
     static let containerURL = group.flatMap {
@@ -10,35 +22,47 @@ enum TimerStorage {
     }
     static let defaults: UserDefaults = {
         guard containerURL != nil, let group, let suite = UserDefaults(suiteName: group) else {
-            // The app can still work locally on a build without App Group signing.
             return .standard
         }
         return suite
     }()
 
-    static func read(from store: UserDefaults = defaults) -> TimerState? {
-        guard let data = store.data(forKey: libraryKey),
-              let state = try? JSONDecoder().decode(TimerState.self, from: data),
-              !state.timers.isEmpty, state.timers.allSatisfy({ $0.seconds > 0 }) else { return nil }
-        return state
+    private struct Action: Codable {
+        let sessionID: UUID
+        let revision: UUID
+        let countdown: Countdown
+    }
+
+    static func read() -> TimerSession? {
+        let decoder = JSONDecoder()
+        guard let data = defaults.data(forKey: sessionKey),
+              var session = try? decoder.decode(TimerSession.self, from: data),
+              session.timer.seconds > 0 else { return nil }
+        if let change = defaults.data(forKey: actionKey),
+           let action = try? decoder.decode(Action.self, from: change),
+           action.sessionID == session.id {
+            session.countdown = action.countdown
+            session.lastAction = action.revision
+        }
+        return session
     }
 
     #if !WIDGET_EXTENSION
-    static func initialState() -> TimerState {
-        if let state = read() { return state }
-
-        // Preserve the existing timer IDs, photos, deadline and alert preference on upgrade.
-        let state = read(from: .standard) ?? TimerState()
-        defaults.set(UserDefaults.standard.bool(forKey: alertKey), forKey: alertKey)
-        save(state)
-        return state
+    static func publish(_ timer: ActivityTimer, countdown: Countdown) {
+        let session = TimerSession(id: UUID(), timer: timer, countdown: countdown)
+        guard let data = try? JSONEncoder().encode(session) else { return }
+        defaults.set(data, forKey: sessionKey)
+        WidgetCenter.shared.reloadAllTimelines()
     }
     #endif
 
-    static func save(_ state: TimerState) {
-        guard let data = try? JSONEncoder().encode(state) else { return }
-        defaults.set(data, forKey: libraryKey)
-        // The other installed widget style needs to refresh too.
+    static func apply(_ countdown: Countdown, to session: TimerSession) -> Bool {
+        let action = Action(sessionID: session.id, revision: UUID(), countdown: countdown)
+        guard let data = try? JSONEncoder().encode(action),
+              read()?.revision == session.revision else { return false }
+        defaults.set(data, forKey: actionKey)
+        guard read()?.revision == action.revision else { return false }
         WidgetCenter.shared.reloadAllTimelines()
+        return true
     }
 }
