@@ -3,6 +3,7 @@ import UIKit
 
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.layoutDirection) private var layoutDirection
     @State private var model = TimerModel()
     @State private var showTimers = false
     @State private var editTimer = false
@@ -31,7 +32,8 @@ struct ContentView: View {
                     .padding(.horizontal, inset)
                     .padding(.bottom, large ? 32 : 12)
             }
-            .overlay(alignment: .topTrailing) {
+            // Keep the gesture in the physical bottom-left corner in both layout directions.
+            .overlay(alignment: layoutDirection == .rightToLeft ? .bottomTrailing : .bottomLeading) {
                 if model.isLocked {
                     UnlockCorner {
                         if model.childLock == .pin {
@@ -66,7 +68,7 @@ struct ContentView: View {
             Button("Use a PIN…") { showChildLock = true }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Hide the controls in the app and widget. Hold the top-right corner for three seconds to unlock. For extra protection, you can require a PIN too.")
+            Text("Hide the controls in the app and widget. Hold the bottom-left corner for three seconds to unlock. For extra protection, you can require a PIN too.")
         }
         .sheet(isPresented: $showChildLock) {
             ChildLockView(model: model)

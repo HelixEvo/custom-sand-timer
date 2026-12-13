@@ -21,7 +21,7 @@ The ring and the glass both show elapsed time. At the halfway point, half the sa
 
 Open **… → Child lock** and choose **Start and lock**, **Resume and lock** or **Lock controls**, depending on the current countdown. The timer, sand and finish alert keep working. The controls stay hidden after the timer finishes or the app reopens. The detailed widget also hides its button and ignores taps from an older widget display.
 
-To unlock, hold the **top-right corner** of the timer for **three seconds** until the ring fills. Release early to cancel. With VoiceOver, activate **Unlock timer controls**. This option prevents accidental taps. Anyone who knows the gesture can use it.
+To unlock, hold the **bottom-left corner** of the timer for **three seconds** until the ring fills. Release early to cancel. With VoiceOver, activate **Unlock timer controls**. This option prevents accidental taps. Anyone who knows the gesture can use it.
 
 For extra protection, choose **Use a PIN…** when locking. Create and confirm a four-digit PIN the first time. After the same three-second hold, enter the PIN to unlock. Five incorrect attempts trigger a 30-second wait. To change the PIN while unlocked, choose **Use a PIN… → Change PIN** and verify the current PIN.
 

@@ -65,10 +65,10 @@ struct ChildLockView: View {
         case .verifyForChange: return "Verify your PIN before choosing a new one."
         case .create, .confirm:
             if model.isLocked { return "Your PIN is missing on this device. Set a new one to unlock the timer." }
-            return "Keep this PIN safe. You’ll need it to unlock the controls. Hold the top-right corner for three seconds to enter it."
+            return "Keep this PIN safe. You’ll need it to unlock the controls. Hold the bottom-left corner for three seconds to enter it."
         case .enter:
             return model.isLocked ? "Unlock to edit or control this timer."
-                : "Hide controls in the app and widget. Hold the top-right corner for three seconds, then enter your PIN to unlock."
+                : "Hide controls in the app and widget. Hold the bottom-left corner for three seconds, then enter your PIN to unlock."
         }
     }
 
