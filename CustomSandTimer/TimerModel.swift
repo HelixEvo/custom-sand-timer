@@ -18,15 +18,18 @@ final class TimerModel {
     }
 
     private static let key = "timerLibrary.v1"
+    private(set) var isLocked = TimerStorage.isLocked
+
     private var library: Library {
         didSet {
             if let data = try? JSONEncoder().encode(library) {
                 UserDefaults.standard.set(data, forKey: Self.key)
             }
-            if let session = TimerStorage.read(), session.timer == current, session.countdown == countdown {
+            if let session = TimerStorage.read(), session.timer == current,
+               session.countdown == countdown, session.isLocked == isLocked {
                 return
             }
-            TimerStorage.publish(current, countdown: countdown)
+            TimerStorage.publish(current, countdown: countdown, isLocked: isLocked)
         }
     }
 
@@ -47,12 +50,25 @@ final class TimerModel {
             syncFromWidget()
         } else {
             checkExpiry()
-            TimerStorage.publish(current, countdown: countdown)
+            TimerStorage.publish(current, countdown: countdown, isLocked: isLocked)
         }
     }
 
+    func setChildLock(_ locked: Bool) {
+        guard isLocked != locked else { return }
+        let startOnLock = locked && countdown.deadline == nil
+        syncFromWidget()
+        isLocked = locked
+        if startOnLock && countdown.deadline == nil {
+            // Only the explicit Start/Resume and lock buttons start a countdown.
+            library.countdown.toggle(at: timerNow, duration: TimeInterval(current.seconds))
+            return
+        }
+        TimerStorage.publish(current, countdown: countdown, isLocked: locked)
+    }
+
     func syncFromWidget() {
-        if let session = TimerStorage.read(), session.timer == current, session.countdown != countdown {
+        if !isLocked, let session = TimerStorage.read(), session.timer == current, session.countdown != countdown {
             // The new deadline already uses the widget's current wall clock.
             anchor = (wall: Date(), instant: ContinuousClock().now)
             library.countdown = session.countdown
@@ -81,19 +97,24 @@ final class TimerModel {
     }
 
     func toggle() {
+        guard !isLocked else { return }
         let duration = TimeInterval(current.seconds)
         let now = timerNow
         library.countdown.toggle(at: now, duration: duration)
     }
 
-    func reset() { library.countdown = .ready }
+    func reset() {
+        guard !isLocked else { return }
+        library.countdown = .ready
+    }
 
     func select(_ timer: ActivityTimer) {
-        guard timer.id != current.id else { return }
+        guard !isLocked, timer.id != current.id else { return }
         library = Library(timers: timers, selected: timer.id, countdown: .ready)
     }
 
     func save(_ timer: ActivityTimer) {
+        guard !isLocked else { return }
         var entries = timers
         var oldPhoto: UUID?
         if let index = entries.firstIndex(where: { $0.id == timer.id }) {
@@ -108,7 +129,7 @@ final class TimerModel {
     }
 
     func deleteCurrent() {
-        guard timers.count > 1 else { return }
+        guard !isLocked, timers.count > 1 else { return }
         let old = current
         let entries = timers.filter { $0.id != old.id }
         library = Library(timers: entries, selected: entries[0].id, countdown: .ready)

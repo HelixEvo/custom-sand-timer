@@ -35,7 +35,7 @@ struct ToggleSandTimer: AppIntent {
     func perform() async throws -> some IntentResult {
         let now = Date()
         // A delayed Pause tap must never start a finished or newly selected timer.
-        guard let state = TimerStorage.read(), state.revision.uuidString == revision,
+        guard let state = TimerStorage.read(), !state.isLocked, state.revision.uuidString == revision,
               state.countdown.at(now).actionTitle == action else { return .result() }
 
         var countdown = state.countdown.at(now)

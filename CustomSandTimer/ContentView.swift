@@ -6,6 +6,7 @@ struct ContentView: View {
     @State private var model = TimerModel()
     @State private var showTimers = false
     @State private var editTimer = false
+    @State private var showChildLock = false
     @State private var confirmReset = false
     @State private var permissionDenied = false
     @AppStorage("showTime") private var showTime = true
@@ -20,9 +21,22 @@ struct ContentView: View {
             let large = proxy.size.width >= 700 && proxy.size.height >= 560
             let inset: CGFloat = large ? 32 : 16
             VStack(spacing: 0) {
-                toolbar
-                    .padding(.horizontal, inset)
-                    .padding(.top, large ? 12 : 4)
+                Group {
+                    if model.isLocked {
+                        Button { showChildLock = true } label: {
+                            Image(systemName: "lock.fill")
+                                .frame(width: 46, height: 46)
+                                .glassControl()
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Unlock timer controls")
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                    } else {
+                        toolbar
+                    }
+                }
+                .padding(.horizontal, inset)
+                .padding(.top, large ? 12 : 4)
                 clock
                     .padding(.horizontal, inset)
                     .padding(.bottom, large ? 32 : 12)
@@ -45,6 +59,9 @@ struct ContentView: View {
         .sheet(isPresented: $showTimers) { TimerLibrary(model: model) }
         .sheet(isPresented: $editTimer) {
             TimerEditor(model: model, timer: model.current) { editTimer = false }
+        }
+        .sheet(isPresented: $showChildLock) {
+            ChildLockView(model: model)
         }
         .alert("Reset this timer?", isPresented: $confirmReset) {
             Button("Reset", role: .destructive) { model.reset() }
@@ -108,6 +125,10 @@ struct ContentView: View {
                 Toggle(isOn: Binding(get: { alertOnFinish }, set: setAlert)) {
                     Label("Alert when finished", systemImage: "bell")
                 }
+                Divider()
+                Button { showChildLock = true } label: {
+                    Label("Child lock", systemImage: "lock.fill")
+                }
             } label: {
                 Image(systemName: "ellipsis")
                     .frame(width: 46, height: 46)
@@ -137,7 +158,7 @@ struct ContentView: View {
             let remaining = model.remaining
             TimerFace(name: model.current.name, state: model.countdown,
                       remaining: remaining, progress: 1 - remaining / duration,
-                      showTime: showTime, toggle: model.toggle, reset: {
+                      showTime: showTime, isLocked: model.isLocked, toggle: model.toggle, reset: {
                 if model.countdown.inProgress { confirmReset = true } else { model.reset() }
             })
             .onChange(of: remaining == 0, initial: true) { _, ended in
@@ -153,6 +174,7 @@ private struct TimerFace: View {
     let remaining: TimeInterval
     let progress: Double
     let showTime: Bool
+    let isLocked: Bool
     let toggle: () -> Void
     let reset: () -> Void
 
@@ -181,7 +203,7 @@ private struct TimerFace: View {
                     VStack(spacing: gap) {
                         title(large: false)
                         readout(large: false)
-                        controls(large: false)
+                        if !isLocked { controls(large: false) }
                     }
                     .frame(maxWidth: .infinity)
                     dial(size: min(size.width * 0.43, max(100, size.height - 10)))
@@ -194,9 +216,9 @@ private struct TimerFace: View {
                         .padding(.top, tall ? gap : 0)
                     if tall { Spacer(minLength: 0) }
                     dial(size: max(110, min(width * 0.93, size.height * (tall ? 0.52 : 1),
-                                            size.height - (large ? 318 : 220))))
+                                            size.height - (large ? 318 : 220) + (isLocked ? (large ? 84 : 64) : 0))))
                     readout(large: large)
-                    controls(large: large)
+                    if !isLocked { controls(large: large) }
                     if !tall { Spacer(minLength: 0) }
                 }
                 .frame(width: width)

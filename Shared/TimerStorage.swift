@@ -7,8 +7,11 @@ struct TimerSession: Codable {
     let id: UUID
     let timer: ActivityTimer
     var countdown: Countdown
+    // Sessions written before Child Lock omit this field.
+    fileprivate let childLock: Bool?
     var lastAction: UUID?
 
+    var isLocked: Bool { childLock ?? false }
     var revision: UUID { lastAction ?? id }
 }
 
@@ -33,12 +36,14 @@ enum TimerStorage {
         let countdown: Countdown
     }
 
+    static var isLocked: Bool { read()?.isLocked ?? false }
+
     static func read() -> TimerSession? {
         let decoder = JSONDecoder()
         guard let data = defaults.data(forKey: sessionKey),
               var session = try? decoder.decode(TimerSession.self, from: data),
               session.timer.seconds > 0 else { return nil }
-        if let change = defaults.data(forKey: actionKey),
+        if !session.isLocked, let change = defaults.data(forKey: actionKey),
            let action = try? decoder.decode(Action.self, from: change),
            action.sessionID == session.id {
             session.countdown = action.countdown
@@ -48,8 +53,9 @@ enum TimerStorage {
     }
 
     #if !WIDGET_EXTENSION
-    static func publish(_ timer: ActivityTimer, countdown: Countdown) {
-        let session = TimerSession(id: UUID(), timer: timer, countdown: countdown)
+    static func publish(_ timer: ActivityTimer, countdown: Countdown, isLocked: Bool) {
+        // Rotating the session ID also invalidates taps queued before a lock or unlock.
+        let session = TimerSession(id: UUID(), timer: timer, countdown: countdown, childLock: isLocked)
         guard let data = try? JSONEncoder().encode(session) else { return }
         defaults.set(data, forKey: sessionKey)
         WidgetCenter.shared.reloadAllTimelines()
@@ -58,8 +64,8 @@ enum TimerStorage {
 
     static func apply(_ countdown: Countdown, to session: TimerSession) -> Bool {
         let action = Action(sessionID: session.id, revision: UUID(), countdown: countdown)
-        guard let data = try? JSONEncoder().encode(action),
-              read()?.revision == session.revision else { return false }
+        guard let current = read(), !current.isLocked, current.revision == session.revision,
+              let data = try? JSONEncoder().encode(action) else { return false }
         defaults.set(data, forKey: actionKey)
         guard read()?.revision == action.revision else { return false }
         WidgetCenter.shared.reloadAllTimelines()

@@ -7,6 +7,7 @@ struct TimerEntry: TimelineEntry {
     let countdown: Countdown
     let artwork: UIImage?
     let revision: UUID?
+    let isLocked: Bool
 
     var remaining: TimeInterval {
         countdown.remaining(at: date, duration: TimeInterval(timer.seconds))
@@ -46,7 +47,8 @@ struct TimerTimeline: TimelineProvider {
                 guard date > first.date else { continue }
                 entries.append(TimerEntry(date: date, timer: first.timer,
                                           countdown: first.countdown.at(date),
-                                          artwork: first.artwork, revision: first.revision))
+                                          artwork: first.artwork, revision: first.revision,
+                                          isLocked: first.isLocked))
             }
         }
         // After expiry the state stays fixed until a user action requests a new timeline.
@@ -58,14 +60,15 @@ struct TimerTimeline: TimelineProvider {
         let saved = TimerStorage.read()
         let timer = saved?.timer ?? ActivityTimer.examples[0]
         return TimerEntry(date: now, timer: timer, countdown: saved?.countdown.at(now) ?? .ready,
-                          artwork: image(timer, in: context), revision: saved?.revision)
+                          artwork: image(timer, in: context), revision: saved?.revision,
+                          isLocked: saved?.isLocked ?? false)
     }
 
     private func sample(in context: Context) -> TimerEntry {
         let now = Date()
         let timer = ActivityTimer.examples[1]
         return TimerEntry(date: now, timer: timer, countdown: .running(until: now.addingTimeInterval(960)),
-                          artwork: image(timer, in: context), revision: UUID())
+                          artwork: image(timer, in: context), revision: UUID(), isLocked: false)
     }
 
     private func image(_ timer: ActivityTimer, in context: Context) -> UIImage? {
