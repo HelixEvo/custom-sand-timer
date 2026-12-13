@@ -23,14 +23,14 @@ struct ContentView: View {
             VStack(spacing: 0) {
                 Group {
                     if model.isLocked {
-                        Button { showChildLock = true } label: {
-                            Image(systemName: "lock.fill")
-                                .frame(width: 46, height: 46)
-                                .glassControl()
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Unlock timer controls")
-                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        Image(systemName: "lock.fill")
+                            .frame(width: 46, height: 46)
+                            .glassControl()
+                            .onLongPressGesture(minimumDuration: 1.5, maximumDistance: 24) { showChildLock = true }
+                            .accessibilityLabel("Unlock timer controls")
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityAction { showChildLock = true }
+                            .frame(maxWidth: .infinity, alignment: .trailing)
                     } else {
                         toolbar
                     }
@@ -198,6 +198,8 @@ private struct TimerFace: View {
             let tall = size.height > size.width * 1.10
             let width = size.width * (wide ? 0.57 : large && !tall ? 0.76 : 1)
             let gap: CGFloat = large ? 16 : 8
+            let controlHeight: CGFloat = isLocked ? 0 : (large ? 68 : 56) + gap
+            let labelHeight: CGFloat = large ? 234 : 156
             if compact {
                 HStack(spacing: 8) {
                     VStack(spacing: gap) {
@@ -216,7 +218,7 @@ private struct TimerFace: View {
                         .padding(.top, tall ? gap : 0)
                     if tall { Spacer(minLength: 0) }
                     dial(size: max(110, min(width * 0.93, size.height * (tall ? 0.52 : 1),
-                                            size.height - (large ? 318 : 220) + (isLocked ? (large ? 84 : 64) : 0))))
+                                            size.height - labelHeight - controlHeight)))
                     readout(large: large)
                     if !isLocked { controls(large: large) }
                     if !tall { Spacer(minLength: 0) }

@@ -60,17 +60,42 @@ jobs:
           PY
           DEVICE=$(cat device-id)
           xcrun simctl boot "$DEVICE"
-          # This throwaway checkout loads a running, locked timer for visual inspection.
-          sed -i '' '/^            ContentView()$/a\
-                      .onAppear { if ProcessInfo.processInfo.environment["PREVIEW_LOCK"] == "1" { let preview = TimerModel(); preview.setChildLock(true) } }
-          ' CustomSandTimer/CustomSandTimerApp.swift
+          # Supply sample input only in a disposable simulator checkout.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('CustomSandTimer/ContentView.swift')
+          p.write_text(p.read_text().replace('var showChildLock = false', 'var showChildLock = ProcessInfo.processInfo.environment["SCENE"] != nil'))
+          p = Path('CustomSandTimer/ChildLockView.swift')
+          trigger = 'if try ChildLockPIN.read() == nil { step = .create }'
+          p.write_text(p.read_text().replace(trigger, trigger + """
+                          if let scene = ProcessInfo.processInfo.environment["SCENE"],
+                             let sample = ProcessInfo.processInfo.environment["SAMPLE"] {
+                              Task { @MainActor in
+                                  try? await Task.sleep(for: .seconds(1))
+                                  digits = sample
+                                  submit()
+                                  if scene == "Setup" {
+                                      digits = sample
+                                      submit()
+                                  }
+                              }
+                          }
+          """))
+          PY
           xcodebuild -quiet -project CustomSandTimer.xcodeproj -scheme CustomSandTimer -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/preview" build
           xcrun simctl bootstatus "$DEVICE" -b
           xcrun simctl install "$DEVICE" "$RUNNER_TEMP/preview/Build/Products/Debug-iphonesimulator/CustomSandTimer.app"
-          SIMCTL_CHILD_PREVIEW_LOCK=1 xcrun simctl launch "$DEVICE" com.helixevo.customsandtimer
-          sleep 12
-          xcrun simctl launch --terminate-running-process "$DEVICE" com.helixevo.customsandtimer
-          sleep 10
-          xcrun simctl io "$DEVICE" screenshot --type=jpeg "$RUNNER_TEMP/locked.jpg"
-          sips -Z 760 "$RUNNER_TEMP/locked.jpg" --out "$RUNNER_TEMP/small.jpg"
-          base64 -i "$RUNNER_TEMP/small.jpg" -b 1500 | sed 's/^/PREVIEW 01-Locked.jpg /'
+          SAMPLE=$(jot -r 1 1000 8999)
+          for name in 01-Setup 02-Relaunch 03-Incorrect 04-Unlocked; do
+            unset SIMCTL_CHILD_SCENE SIMCTL_CHILD_SAMPLE
+            if [ "$name" != 02-Relaunch ]; then
+              export SIMCTL_CHILD_SCENE=$(echo "$name" | cut -c4-)
+              export SIMCTL_CHILD_SAMPLE=$SAMPLE
+              if [ "$name" = 03-Incorrect ]; then export SIMCTL_CHILD_SAMPLE=$((SAMPLE+1)); fi
+            fi
+            xcrun simctl launch --terminate-running-process "$DEVICE" com.helixevo.customsandtimer
+            sleep 12
+            xcrun simctl io "$DEVICE" screenshot --type=jpeg "$RUNNER_TEMP/$name.jpg"
+            sips -Z 760 "$RUNNER_TEMP/$name.jpg" --out "$RUNNER_TEMP/small.jpg"
+            base64 -i "$RUNNER_TEMP/small.jpg" -b 1500 | sed "s/^/PREVIEW $name.jpg /"
+          done
