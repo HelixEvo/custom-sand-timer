@@ -53,7 +53,9 @@ struct TimerEditor: View {
                                 }
                                 Button("Cancel", role: .cancel) {}
                             } message: {
-                                Text("This removes the saved timer and its local background. Your original photo is unaffected.")
+                                Text(model.syncEnabled
+                                     ? "This removes the timer and its background from iCloud and synced devices. Your original photo is unaffected."
+                                     : "This removes the saved timer and its local background. Your original photo is unaffected.")
                             }
                     }
                 }
@@ -86,6 +88,8 @@ struct TimerEditor: View {
             }
         }
         .interactiveDismissDisabled(saving)
+        .onAppear { model.editingTimer = true }
+        .onDisappear { model.editingTimer = false }
         .task(id: selection) {
             guard let selection else { return }
             loading = true

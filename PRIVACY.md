@@ -1,10 +1,10 @@
 # Custom Sand Timer privacy policy
 
-Last updated 13 December 2026
+Last updated 19 December 2026
 
 This policy covers Custom Sand Timer on iPhone and iPad, including the Custom Sand Timer and Simple Hourglass widgets.
 
-You can use the app without an account. The app and widgets do not send your timers, photos, PIN or usage information to the developer or other companies. They contain no advertising, tracking or third-party analytics.
+You can use the app without an app account or iCloud. The developer does not receive your timers, photos, PIN or usage information from the app or widgets. They contain no advertising, tracking or third-party analytics.
 
 ## What the app saves
 
@@ -18,11 +18,18 @@ You can use the app without an account. The app and widgets do not send your tim
 
 **Notifications.** If you enable finish alerts, your device schedules a local notification. The alert contains no timer name or photo. To stop alerts, turn off **… → Alert when finished**. You can also withdraw permission in **Settings → Notifications → Custom Sand Timer**.
 
+## Optional iCloud sync
+
+Sync is off by default. If you enable **… → iCloud Sync → Sync with iCloud**, Apple stores your saved timer names, durations, backgrounds, resized photo copies and two display preferences in your private iCloud database. The app uses an encrypted CloudKit field for timer details and preferences and CloudKit assets for photos. A random change identifier in iCloud key-value storage lets other devices know when to refresh. These features use your Apple Account and iCloud storage.
+
+The app saves an app-specific iCloud account identifier and the last synced settings locally to keep different accounts separate and merge offline changes. The countdown, selected timer, lock mode, PIN, failed attempts and finish alert settings are excluded from this sync. The app does not share your timers with other Apple Accounts or with Day & Night Timer.
+
 ## How to remove your data
 
 - Select a timer and tap **Edit** to change its details. Replacing a photo with a built-in background or a different photo removes the previous copy from the app. The widget preview is replaced or removed when the selected background changes. A widget may show its previous image until it refreshes.
 - Use **Edit → Delete timer** to remove a saved timer and its photo copy. If you have only one timer, edit it or create another timer first.
-- Use **Delete App** to remove the local timer library, settings and saved photo copies. Offloading keeps app data. Keychain items can remain after deletion. Any backup copies depend on your device backup settings.
+- While syncing, changes and deletions also apply in iCloud and on other synced devices. Turning sync off keeps your local and iCloud copies. To clear the iCloud copy, turn sync off on all devices and remove Custom Sand Timer data in your Apple Account’s iCloud storage settings. Enabling sync again can upload the local library.
+- Use **Delete App** to remove the local timer library, settings and saved photo copies. Deleting the app does not erase its iCloud copy. Offloading keeps app data. Keychain items can remain after deletion. Any backup copies depend on your device backup settings.
 
 ## Contact and external links
 
