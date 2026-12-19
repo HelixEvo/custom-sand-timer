@@ -8,7 +8,7 @@ enum PhotoStore {
     private static let directory = URL.applicationSupportDirectory
         .appending(path: "Backgrounds", directoryHint: .isDirectory)
 
-    private static func url(for id: UUID) -> URL {
+    static func url(for id: UUID) -> URL {
         directory.appending(path: id.uuidString + ".jpg")
     }
 
