@@ -2,6 +2,12 @@
 
 For help with the iPhone or iPad app and its widgets, email [support@blocpow.io](mailto:support@blocpow.io). Please include your device model, iOS or iPadOS version and what happened. Leave out your PIN, personal photos and other private details.
 
+## How do I use the same timers on two iPads?
+
+On the iPad with your preferred timers, choose **… → iCloud Sync → Sync with iCloud**. Wait for **Last synced**, then turn on the same option on the second iPad. Sign both into iCloud with the same Apple Account. The app combines custom timers and uses the first device’s display preferences. Running countdowns, child locks, PINs and alerts remain independent.
+
+If something is missing, close the timer editor, check your internet connection, iCloud access and available storage, then choose **Sync Now** on each device. A running, paused or locked timer keeps its existing settings until it stops and is unlocked. If you change Apple Accounts, sign back into the original account to resume syncing. Reinstalling the app requires enabling sync again.
+
 ## How do I bring the controls back?
 
 Hold the **bottom-left corner** of the timer for three seconds until the ring fills. With VoiceOver, activate **Unlock timer controls**. If you chose PIN protection, enter the four-digit PIN you created. Support cannot see or reset your PIN.

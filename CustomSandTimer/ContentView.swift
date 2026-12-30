@@ -6,6 +6,7 @@ struct ContentView: View {
     @Environment(\.layoutDirection) private var layoutDirection
     @State private var model = TimerModel()
     @State private var showTimers = false
+    @State private var showSync = false
     @State private var editTimer = false
     @State private var chooseChildLock = false
     @State private var showChildLock = false
@@ -59,6 +60,8 @@ struct ContentView: View {
         }
         .foregroundStyle(.white)
         .preferredColorScheme(.dark)
+        .modifier(TimerSync(model: model, showTime: showTime, stayAwake: stayAwake,
+                            editing: editTimer || model.editingTimer, presented: $showSync))
         .sheet(isPresented: $showTimers) { TimerLibrary(model: model) }
         .sheet(isPresented: $editTimer) {
             TimerEditor(model: model, timer: model.current) { editTimer = false }
@@ -136,6 +139,9 @@ struct ContentView: View {
                     Label("Alert when finished", systemImage: "bell")
                 }
                 Divider()
+                Button { showSync = true } label: {
+                    Label("iCloud Sync", systemImage: "icloud")
+                }
                 Button { chooseChildLock = true } label: {
                     Label("Child lock", systemImage: "lock.fill")
                 }

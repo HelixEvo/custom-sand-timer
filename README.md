@@ -17,6 +17,16 @@ A visual countdown for iPad and iPhone. Save an activity with its own duration a
 
 The ring and the glass both show elapsed time. At the halfway point, half the sand by volume has transferred. The app saves the finish time when a timer starts and the exact remaining duration when it pauses. Closing the app or locking the screen does not pause a running timer. Reduce Motion keeps the sand levels and clock moving without the individual animated grains.
 
+## Sync saved timers with iCloud
+
+Sync is optional and off by default. On the iPad or iPhone you want to start with, open **… → iCloud Sync** and turn on **Sync with iCloud**. Wait for **Last synced** before enabling it on another device signed in to the same Apple Account.
+
+- The first device supplies the initial library, **Show countdown** and **Keep screen awake**. Other devices add their existing custom timers. Unchanged starter examples do not reappear after deletion.
+- Timer names, durations, built-in backgrounds and resized custom photos sync. Your current selection, countdown, child lock, PIN, finish alerts and widget layout stay local. Changes to the selected timer wait while it is running, paused or locked.
+- Changes save locally when offline. The app retries while open and refreshes when it becomes active. Open **… → iCloud Sync → Sync Now** to request a refresh. Changes can take time to appear.
+- After the initial sync, edits to different timers merge. For simultaneous edits to one timer, the last successful edit wins. Deleting a timer takes precedence over editing it. One timer is always kept.
+- Turning sync off keeps both copies. Changes made offline or with sync off are compared against the last synced version when you reconnect. Switching Apple Accounts pauses sync until the original account returns.
+
 ## Child lock
 
 Open **… → Child lock** and choose **Start and lock**, **Resume and lock** or **Lock controls**, depending on the current countdown. The timer, sand and finish alert keep working. The controls stay hidden after the timer finishes or the app reopens. The detailed widget also hides its button and ignores taps from an older widget display.
@@ -40,7 +50,7 @@ The detailed countdown uses system timer text. The sand updates at scheduled poi
 
 ## Run in Xcode
 
-Open **CustomSandTimer.xcodeproj** with Xcode 16 or newer. Select the **CustomSandTimer** scheme and an iOS 17 or later iPad or iPhone simulator, then choose **Product → Run**. No external packages or services are required.
+Open **CustomSandTimer.xcodeproj** with Xcode 16 or newer. Select the **CustomSandTimer** scheme and an iOS 17 or later iPad or iPhone simulator, then choose **Product → Run**. No third-party packages or services are required.
 
 Choose the same development team under **Signing & Capabilities** for both targets. Use automatic signing and confirm the **App Groups** capability has the same checked group for both.
 
@@ -49,14 +59,21 @@ Choose the same development team under **Signing & Capabilities** for both targe
 | App | `com.helixevo.customsandtimer` |
 | Widget extension | `com.helixevo.customsandtimer.widget` |
 | App Group | `group.com.helixevo.customsandtimer` |
+| Main app iCloud container | `iCloud.com.helixevo.customsandtimer` |
 
 If the existing app uses a different bundle identifier, set `TIMER_BUNDLE_ID` under the project's Build Settings to that identifier. The widget ID and `TIMER_APP_GROUP` derive from it. Register the matching group for both targets with your team. The main scheme builds and embeds the extension. Archive and upload the app once, using the main app's App Store Connect record. This product is independent of Day & Night Timer.
+
+### Configure iCloud before distributing a build
+
+1. On the main app target, enable **iCloud** with **CloudKit** and **Key-value storage**. Register and select the matching `iCloud.$(TIMER_BUNDLE_ID)` container for the App ID. Refresh the signing profile. Leave the widget on App Groups only.
+2. Run a development build on a signed-in device and sync at least one timer with a custom photo. This creates the private `CustomSandTimer` record zone and exercises both record types. The `TimerLibrary` record uses the encrypted Bytes field `settings`. Each `TimerPhoto` record uses the Asset field `jpeg`. Key-value storage carries only a random change identifier to notify other open devices.
+3. In [CloudKit Console](https://icloud.developer.apple.com/), verify both record types and deploy the development schema to Production before TestFlight or App Store distribution. No query indexes are needed. Development and production data are separate.
 
 Before release, check both widget styles with a short countdown, pause and resume from the Home Screen, then reopen the app. Verify that switching between a photo and a built-in background updates both widgets. Check notifications on the device if enabled.
 
 ## Data on the device
 
-The system photo picker provides only the pictures you select. The app saves a resized copy without the source metadata in its own Application Support folder. Replacing or deleting a saved photo background removes its local copy and leaves the original in Photos. The saved timer library stays in the app’s own preferences. The App Group contains only the selected timer, countdown state, widget action and alert preference. Only a small preview of the currently selected photo is copied to that group. Selecting another background removes the previous preview. A photo chosen for a timer can be visible on the Home Screen. The app has no accounts, analytics or upload service.
+The system photo picker provides only the pictures you select. The app saves a resized copy without the source metadata in its own Application Support folder. Replacing or deleting a saved photo background removes its local copy and leaves the original in Photos. The app keeps a local library in preferences, including the last synced settings when available. The App Group contains only the selected timer, countdown state, widget action and alert preference. Only a small preview of the currently selected photo is copied to that group. Selecting another background removes the previous preview. A photo chosen for a timer can be visible on the Home Screen. The app has no separate account system or analytics. See the [privacy policy](PRIVACY.md) for details about optional iCloud storage.
 
 ## App Store screenshots
 
