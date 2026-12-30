@@ -28,6 +28,8 @@ SCENES = [
     ("03-Edit-Timer", "Hometime", 0, "editor", True),
     ("04-Lunch-Simple", "Lunch", 360, "", False),
     ("05-Hometime", "Hometime", 12600, "", True),
+    ("06-iCloud-Sync", "Swimming", 0, "sync", True),
+    ("07-iCloud-Synced", "Hometime", 0, "synced", True),
 ]
 
 
@@ -56,7 +58,9 @@ def build(work):
             let start = Date()
             anchor = (wall: start, instant: ContinuousClock().now)
             let state: Countdown = seconds > 0 ? .running(until: start.addingTimeInterval(seconds)) : .ready
-            library = Library(selected: sample.id, countdown: state)
+            let synced = demo["CST_SHEET"] == "synced"
+            library = Library(selected: sample.id, countdown: state,
+                              syncEnabled: synced, syncOwner: synced ? "preview" : nil)
             return
         }""")
     # Keep the same example time on all device sizes while allowing grains to animate.
@@ -65,6 +69,25 @@ def build(work):
     for flag, sheet in [("showTimers", "library"), ("editTimer", "editor")]:
         replace_once(view, f"var {flag} = false",
                      f'var {flag} = ProcessInfo.processInfo.environment["CST_SHEET"] == "{sheet}"')
+    replace_once(view, "var showSync = false",
+                 'var showSync = ["sync", "synced"].contains(ProcessInfo.processInfo.environment["CST_SHEET"] ?? "")')
+    # Present the real options sheet without account observers or CloudKit tasks.
+    # Only this temporary build uses the sample last-sync time.
+    sync = app / "TimerSync.swift"
+    source = sync.read_text()
+    start = source.index("    func body(content: Content)")
+    end = source.index("    private var options:", start)
+    replace_once(sync, source[start:end], """    func body(content: Content) -> some View {
+        content.sheet(isPresented: $presented) {
+            options.statusBarHidden(true).onAppear {
+                if model.syncEnabled { status = "Last synced at 09:41" }
+                let ready = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("tmp/cst-sync")
+                try? Data().write(to: ready)
+            }
+        }
+    }
+
+""")
     replace_once(app / "CustomSandTimerApp.swift", "ContentView()", "ContentView().statusBarHidden(true)")
     subprocess.run(["xcodebuild", "-quiet", "-project", "CustomSandTimer.xcodeproj",
                     "-scheme", "CustomSandTimer", "-configuration", "Debug",
@@ -94,8 +117,18 @@ def capture(device, directory, scene):
     print(f"Capturing {name} on {directory.name}")
     env = dict(os.environ, SIMCTL_CHILD_CST_ACTIVITY=activity, SIMCTL_CHILD_CST_SECONDS=str(seconds),
                SIMCTL_CHILD_CST_SHEET=sheet)
+    ready = None
+    if sheet in ("sync", "synced"):
+        ready = Path(sim("get_app_container", device, BUNDLE, "data")) / "tmp/cst-sync"
+        ready.unlink(missing_ok=True)
     sim("launch", "--terminate-running-process", device, BUNDLE, "-AppleLanguages", "(en-GB)",
         "-AppleLocale", "en_GB", "-showTime", "YES" if digits else "NO", env=env)
+    # A cold simulator may still be showing the launch screen or timer.
+    deadline = time.monotonic() + 180
+    while ready is not None and not ready.exists():
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"iCloud Sync did not appear for {name} on {directory.name}")
+        time.sleep(0.5)
     path = directory / (name + ".jpg")
     for delay in (12 if name.startswith("01") else 6, 8, 12):
         time.sleep(delay)
