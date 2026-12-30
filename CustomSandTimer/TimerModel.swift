@@ -7,6 +7,10 @@ final class TimerModel {
         var timers = ActivityTimer.examples
         var selected = ActivityTimer.examples[0].id
         var countdown = Countdown.ready
+        // Optional for libraries saved before iCloud support.
+        var syncEnabled: Bool?
+        var syncOwner: String?
+        var lastSync: TimerSettings?
     }
 
     // ContinuousClock includes sleep and ignores edits to the device clock. The wall
@@ -46,7 +50,7 @@ final class TimerModel {
                 UserDefaults.standard.set(data, forKey: Self.key)
             }
         }
-        // Keep the existing on-device library and full-resolution photos private.
+        // The widget only shares the selected timer and its preview.
         if let session = TimerStorage.read(), session.timer == current {
             syncFromWidget()
         } else {
@@ -118,30 +122,97 @@ final class TimerModel {
     }
 
     func select(_ timer: ActivityTimer) {
-        guard !isLocked, timer.id != current.id else { return }
-        library = Library(timers: timers, selected: timer.id, countdown: .ready)
+        guard !isLocked, timer.id != current.id, timers.contains(where: { $0.id == timer.id }) else { return }
+        update(timers, selected: timer.id, countdown: .ready)
     }
 
     func save(_ timer: ActivityTimer) {
         guard !isLocked else { return }
         var entries = timers
-        var oldPhoto: UUID?
         if let index = entries.firstIndex(where: { $0.id == timer.id }) {
-            oldPhoto = entries[index].backdrop.photoID
             entries[index] = timer
         } else {
             entries.append(timer)
         }
         let preserve = current.id == timer.id && current.seconds == timer.seconds
-        library = Library(timers: entries, selected: timer.id, countdown: preserve ? countdown : .ready)
-        if let id = oldPhoto, id != timer.backdrop.photoID { PhotoStore.remove(id: id) }
+        update(entries, selected: timer.id, countdown: preserve ? countdown : .ready)
     }
 
     func deleteCurrent() {
         guard !isLocked, timers.count > 1 else { return }
         let old = current
         let entries = timers.filter { $0.id != old.id }
-        library = Library(timers: entries, selected: entries[0].id, countdown: .ready)
-        if let id = old.backdrop.photoID { PhotoStore.remove(id: id) }
+        update(entries, selected: entries[0].id, countdown: .ready)
+    }
+
+    private func update(_ timers: [ActivityTimer], selected: UUID, countdown: Countdown,
+                        lastSync: TimerSettings? = nil) {
+        let oldPhotos = Set(self.timers.compactMap { $0.backdrop.photoID })
+        var updated = library
+        updated.timers = timers
+        updated.selected = selected
+        updated.countdown = countdown
+        if let lastSync { updated.lastSync = lastSync }
+        library = updated
+        for id in oldPhotos.subtracting(timers.compactMap({ $0.backdrop.photoID })) {
+            PhotoStore.remove(id: id)
+        }
+    }
+
+    var editingTimer = false
+    var syncEnabled: Bool { library.syncEnabled == true && library.syncOwner != nil }
+
+    func enableSync(owner: String) throws {
+        guard library.syncOwner == nil || owner == library.syncOwner else {
+            throw TimerCloud.Failure.differentAccount
+        }
+        library.syncOwner = owner
+        library.syncEnabled = true
+    }
+
+    func disableSync() {
+        // Keep the common baseline so re-enabling cannot restore stale data.
+        library.syncEnabled = false
+    }
+
+    func sync(_ settings: TimerSettings) async throws -> Bool {
+        guard syncEnabled, let owner = library.syncOwner else { throw CancellationError() }
+        let merged: TimerSettings
+        do {
+            merged = try await TimerCloud.sync(settings, since: library.lastSync, owner: owner)
+        } catch TimerCloud.Failure.removedLibrary {
+            try Task.checkCancellation()
+            // Removing data in iCloud storage must not automatically recreate it.
+            disableSync()
+            library.lastSync = nil
+            throw TimerCloud.Failure.removedLibrary
+        }
+        try Task.checkCancellation()
+        let defaults = UserDefaults.standard
+        guard syncEnabled, !editingTimer, timers == settings.timers,
+              (defaults.object(forKey: "showTime") as? Bool ?? true) == settings.showTime,
+              (defaults.object(forKey: "stayAwake") as? Bool ?? true) == settings.stayAwake
+        else { throw CancellationError() }
+
+        syncFromWidget()
+        var visible = merged
+        let deferCurrent = (isLocked || countdown.inProgress) && !merged.timers.contains(current)
+        if deferCurrent {
+            // Keep the local session exactly as it is. Treat the protected copy
+            // as unchanged until the next fetch after unlock, reset or expiry.
+            if let index = visible.timers.firstIndex(where: { $0.id == current.id }) {
+                visible.timers[index] = current
+            } else {
+                visible.timers.insert(current, at: 0)
+            }
+        }
+        let selected = visible.timers.first { $0.id == current.id } ?? visible.timers[0]
+        if library.lastSync != visible || timers != visible.timers {
+            update(visible.timers, selected: selected.id,
+                   countdown: selected == current ? countdown : .ready, lastSync: visible)
+        }
+        if settings.showTime != merged.showTime { defaults.set(merged.showTime, forKey: "showTime") }
+        if settings.stayAwake != merged.stayAwake { defaults.set(merged.stayAwake, forKey: "stayAwake") }
+        return deferCurrent
     }
 }
