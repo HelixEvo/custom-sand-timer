@@ -1,5 +1,7 @@
 name: Custom Sand Timer screenshots
 on:
+  push:
+    branches: [agent/icloud-store-screenshots]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,7 +23,11 @@ jobs:
             export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
           fi
           xcodebuild -version
-          python3 -u Scripts/store_screenshots.py --device "${{ matrix.device }}"
+          python3 -u - --device "${{ matrix.device }}" <<'PY'
+          from Scripts import store_screenshots as shots
+          shots.SCENES = shots.SCENES[-2:]
+          shots.main()
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: Custom-Sand-Timer-${{ matrix.device }}
