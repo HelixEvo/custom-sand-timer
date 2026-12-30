@@ -28,6 +28,8 @@ SCENES = [
     ("03-Edit-Timer", "Hometime", 0, "editor", True),
     ("04-Lunch-Simple", "Lunch", 360, "", False),
     ("05-Hometime", "Hometime", 12600, "", True),
+]
+SYNC_SCENES = [
     ("06-iCloud-Sync", "Swimming", 0, "sync", True),
     ("07-iCloud-Synced", "Hometime", 0, "synced", True),
 ]
@@ -152,7 +154,9 @@ def capture(device, directory, scene):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", choices=DEVICES, help="Capture one size instead of all three")
+    parser.add_argument("--sync-only", action="store_true", help="Capture only the two iCloud Sync views")
     args = parser.parse_args()
+    scenes = SYNC_SCENES if args.sync_only else SCENES + SYNC_SCENES
     with tempfile.TemporaryDirectory(prefix="custom-sand-") as tmp:
         work = Path(tmp)
         app = build(work)
@@ -163,8 +167,8 @@ def main():
             try:
                 sim("bootstatus", device, "-b")
                 sim("install", device, str(app))
-                hashes = {capture(device, directory, scene) for scene in SCENES}
-                if len(hashes) != len(SCENES):
+                hashes = {capture(device, directory, scene) for scene in scenes}
+                if len(hashes) != len(scenes):
                     raise RuntimeError(f"Duplicate screenshots for {family}")
                 target = OUTPUT / family
                 target.mkdir(parents=True, exist_ok=True)
