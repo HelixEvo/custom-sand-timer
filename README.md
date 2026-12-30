@@ -63,11 +63,28 @@ Choose the same development team under **Signing & Capabilities** for both targe
 
 If the existing app uses a different bundle identifier, set `TIMER_BUNDLE_ID` under the project's Build Settings to that identifier. The widget ID and `TIMER_APP_GROUP` derive from it. Register the matching group for both targets with your team. The main scheme builds and embeds the extension. Archive and upload the app once, using the main app's App Store Connect record. This product is independent of Day & Night Timer.
 
-### Configure iCloud before distributing a build
+On the **CustomSandTimer** app target, open **Signing & Capabilities → iCloud**. Confirm **CloudKit** and **Key-value storage** are enabled. Select the existing `iCloud.com.helixevo.customsandtimer` container (or `iCloud.<app bundle ID>` for a customised ID). If missing, check the team and refresh the container list. Use **+** only if the exact container is still absent. Keep the widget on App Groups only.
 
-1. On the main app target, enable **iCloud** with **CloudKit** and **Key-value storage**. Register and select the matching `iCloud.$(TIMER_BUNDLE_ID)` container for the App ID. Refresh the signing profile. Leave the widget on App Groups only.
-2. Run a development build on a signed-in device and sync at least one timer with a custom photo. This creates the private `CustomSandTimer` record zone and exercises both record types. The `TimerLibrary` record uses the encrypted Bytes field `settings`. Each `TimerPhoto` record uses the Asset field `jpeg`. Key-value storage carries only a random change identifier to notify other open devices.
-3. In [CloudKit Console](https://icloud.developer.apple.com/), verify both record types and deploy the development schema to Production before TestFlight or App Store distribution. No query indexes are needed. Development and production data are separate.
+### iCloud release checklist
+
+The app creates the private `CustomSandTimer` zone, the `library-v1` record and the photo records. Key-value storage carries only a random change signal. No query indexes or manually created records are needed.
+
+| Record type | Field | CloudKit type |
+| --- | --- | --- |
+| `TimerLibrary` | `settings` | Encrypted Bytes |
+| `TimerPhoto` | `jpeg` | Asset |
+
+1. **Before TestFlight**, open [CloudKit Console](https://icloud.developer.apple.com/) and select this app’s container. Check **Production → Schema → Record Types** against the table, including field types. TestFlight and the App Store both use Production. If it matches, go straight to the device checks.
+2. **If a type or field is missing**, use a build connected to Development. On a signed-in device, enable sync and save a timer with a custom photo so both record types are written. Check **Development → Schema → Record Types**. You can also add missing types and fields there using the table. If an existing Production field has the wrong type, plan a compatible migration before deploying.
+3. **Review the changes** under **Deploy Schema Changes** in Development. With release approval, [deploy the schema](https://developer.apple.com/documentation/cloudkit/deploying-an-icloud-container-s-schema) and repeat the Production check. Development records stay in Development. Ordinary edits to data inside `settings` need no schema deployment.
+
+**Device checks**
+
+Use two iPads on the same Apple Account and in the same environment. Run these checks in Development and again in TestFlight before App Store submission.
+
+- Enable sync on one device and wait for success before enabling the other.
+- Create a timer with a custom photo on the first iPad and confirm the name, duration and picture arrive on the second. Edit the duration there and check it returns to the first. Use **… → iCloud Sync → Sync Now** and check **Last synced**. The active countdown and PIN stay local.
+- Edit while offline, reconnect and confirm the change arrives. Turn off sync and check the local copy remains available.
 
 Before release, check both widget styles with a short countdown, pause and resume from the Home Screen, then reopen the app. Verify that switching between a photo and a built-in background updates both widgets. Check notifications on the device if enabled.
 
